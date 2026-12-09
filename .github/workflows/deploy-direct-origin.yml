@@ -10,90 +10,88 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: direct-origin-production
-  cancel-in-progress: false
-
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+      attempt: ${{ steps.package.outputs.attempt }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Verify generated files are committed
+        run: git diff --exit-code -- dist
+      - name: Isolated release transaction tests
+        run: python3 -B scripts/test_release.py
       - name: Install Nginx for isolated profile verification
         run: |
           sudo apt-get update
           sudo apt-get install --yes nginx libnginx-mod-http-headers-more-filter
       - name: Validate Nginx configuration and static-site behavior
         run: npm run check:nginx
+      - name: Package verified dist
+        id: package
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/saypix-release.tar.gz"
+          python3 -B scripts/release.py pack dist "$archive" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          echo "sha256=$(sha256sum "$archive" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Store immutable verified release
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: saypix-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/saypix-release.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DIRECT_ORIGIN_DEPLOY_ENABLED == 'true'
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: direct-origin
+    concurrency:
+      group: direct-origin-production
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-
-      - name: Configure SSH
+          persist-credentials: false
+      - name: Download exact verified artifact
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
+          path: ${{ runner.temp }}/saypix-verified
+          merge-multiple: true
+      - name: Verify and activate under the shared deployment lock
         env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          ARCHIVE_SHA: ${{ needs.verify.outputs.sha256 }}
+          BUILD_ATTEMPT: ${{ needs.verify.outputs.attempt }}
         run: |
-          install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/id_ed25519"
-          chmod 600 "$HOME/.ssh/id_ed25519"
-          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/known_hosts"
-
-      - name: Package release
-        run: tar -C dist -czf "/tmp/maxzolotoy-${GITHUB_SHA}.tar.gz" .
-
-      - name: Upload release
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-        run: scp "/tmp/maxzolotoy-${GITHUB_SHA}.tar.gz" "${VPS_USER}@${VPS_HOST}:/tmp/maxzolotoy-${GITHUB_SHA}.tar.gz"
-
-      - name: Activate release atomically
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-        run: |
-          ssh "${VPS_USER}@${VPS_HOST}" "RELEASE_ID='${GITHUB_SHA}' sh -s" <<'REMOTE'
-          set -eu
-          base=/var/www/maxzolotoy
-          # Use the same persistent file lock as the VPS release-prune service.
-          # Keep fd 9 open across extraction and the atomic current switch.
-          lock="$base/releases/.deploy-maxzolotoy.lock"
-          if [ -L "$lock" ]; then
-            echo "Refusing a symlinked deployment lock" >&2
-            exit 1
-          fi
-          command -v flock >/dev/null 2>&1 || exit 1
-          exec 9>"$lock"
-          flock -w 120 9
-          release="$base/releases/$RELEASE_ID"
-          archive="/tmp/maxzolotoy-$RELEASE_ID.tar.gz"
-          install -d -m 0755 "$release"
-          tar -xzf "$archive" -C "$release"
-          ln -sfn "$release" "$base/current.next"
-          mv -Tf "$base/current.next" "$base/current"
-          rm -f "$archive"
-          REMOTE
-
-      - name: Smoke test direct origin
+          set -euo pipefail
+          python3 -B scripts/release.py send "$RUNNER_TEMP/saypix-verified/saypix-release.tar.gz" "$ARCHIVE_SHA" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$BUILD_ATTEMPT"
+      - name: Smoke test public endpoints after committed transaction
         env:
           VPS_ORIGIN_HOST: ${{ secrets.VPS_ORIGIN_HOST }}
-        run: node scripts/check-remote.mjs "https://${VPS_ORIGIN_HOST}"
+        run: |
+          set -euo pipefail
+          test "$VPS_ORIGIN_HOST" = origin.maxzolotoy.com
+          timeout 90s node scripts/check-remote.mjs "https://$VPS_ORIGIN_HOST"
+          timeout 90s node scripts/check-remote.mjs https://maxzolotoy.com
+          test "$(curl --disable -sS --max-time 10 -o /dev/null -w '%{http_code} %{redirect_url}' 'https://www.maxzolotoy.com/en/?b2=1')" = '308 https://maxzolotoy.com/en/?b2=1'
