@@ -135,6 +135,7 @@ http {
       for (const suffix of ['', query]) {
         const response = await probe(`/${language}/${suffix}`, 200, { host });
         assert.deepEqual(response.body, body, `/${language}/ must serve its exact document`);
+        assert.equal(response.headers.link, undefined, 'HTML must not inherit the Markdown HTTP Link');
         assert.equal(response.headers['cache-control'], 'public, max-age=0, must-revalidate');
       }
       const head = await probe(`/${language}/`, 200, { host, method: 'HEAD' });
@@ -158,13 +159,42 @@ http {
       const response = await probe(resource, 200, { host });
       assert.deepEqual(response.body, await readFile(path.join(dist, resource.slice(1))));
       if (resource.endsWith('.md')) {
-        assert.match(response.headers['content-type'], /^text\/markdown(?:;|$)/i);
+        const language = resource.split('/')[1];
+        const canonical = `<https://maxzolotoy.com/${language}/>; rel="canonical"`;
+        assert.equal(response.headers['content-type'], 'text/markdown; charset=utf-8');
+        assert.equal(response.headers.link, canonical);
         assert.equal(response.headers['cache-control'], 'public, max-age=0, must-revalidate');
+        const head = await probe(resource, 200, { host, method: 'HEAD' });
+        assert.equal(head.headers.link, canonical);
+        assert.equal(head.headers['content-type'], response.headers['content-type']);
+        assert.equal(head.headers['cache-control'], response.headers['cache-control']);
+        assert.equal(head.body.length, 0);
+        assert.equal(Number(head.headers['content-length']), response.body.length);
+        assert.ok(response.headers.etag, resource + ': missing ETag');
+        const fresh = await probe(resource, 304, { host, headers: { 'If-None-Match': response.headers.etag } });
+        assert.equal(fresh.headers.link, canonical);
+        assert.equal(fresh.body.length, 0);
+        const partial = await probe(resource, 206, { host, headers: { Range: 'bytes=0-19' } });
+        assert.equal(partial.headers.link, canonical);
+        assert.deepEqual(partial.body, response.body.subarray(0, 20));
+        const invalid = await probe(resource, 416, { host, headers: { Range: 'bytes=999999999999-' } });
+        // Nginx can run the range filter after add_header, retaining the
+        // canonical Link on a 416. This is also the observed VPS behavior.
+        if (invalid.headers.link !== undefined) assert.equal(invalid.headers.link, canonical);
+        assert.equal(invalid.headers['cache-control'], undefined);
+        assert.equal(invalid.headers['content-range'], `bytes */${response.body.length}`);
+        const html = await probe(`/${language}/`, 200, { host, headers: { Accept: 'text/markdown' } });
+        assert.match(html.headers['content-type'], /^text\/html(?:;|$)/i);
+        assert.equal(html.headers.link, undefined);
+        assert.deepEqual(html.body, await readFile(path.join(dist, language, 'index.html')));
+      } else {
+        assert.equal(response.headers.link, undefined);
       }
       if (resource === '/llms.txt') assert.match(response.headers['content-type'], /^text\/plain(?:;|$)/i);
     }
-    for (const resource of ['/_headers', '/_redirects', '/no-such-document/', '/assets/missing-file.js', '/app.js']) {
+    for (const resource of ['/_headers', '/_redirects', '/no-such-document/', '/assets/missing-file.js', '/app.js', '/missing/index.md', '/en/missing.md']) {
       const response = await probe(resource, 404, { host });
+      assert.equal(response.headers.link, undefined, 'Errors must not advertise a canonical Markdown Link');
       assert.equal(response.headers['cache-control'], resource.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate');
     }
     for (const method of ['POST', 'OPTIONS']) {
