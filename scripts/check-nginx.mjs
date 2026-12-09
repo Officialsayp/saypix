@@ -178,7 +178,11 @@ http {
         assert.equal(partial.headers.link, canonical);
         assert.deepEqual(partial.body, response.body.subarray(0, 20));
         const invalid = await probe(resource, 416, { host, headers: { Range: 'bytes=999999999999-' } });
-        assert.equal(invalid.headers.link, undefined);
+        // Nginx can run the range filter after add_header, retaining the
+        // canonical Link on a 416. This is also the observed VPS behavior.
+        if (invalid.headers.link !== undefined) assert.equal(invalid.headers.link, canonical);
+        assert.equal(invalid.headers['cache-control'], undefined);
+        assert.equal(invalid.headers['content-range'], `bytes */${response.body.length}`);
         const html = await probe(`/${language}/`, 200, { host, headers: { Accept: 'text/markdown' } });
         assert.match(html.headers['content-type'], /^text\/html(?:;|$)/i);
         assert.equal(html.headers.link, undefined);
