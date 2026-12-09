@@ -32,12 +32,28 @@ jobs:
         run: git diff --exit-code -- dist
       - name: Isolated release transaction tests
         run: python3 -B scripts/test_release.py
-      - name: Install Nginx for isolated profile verification
+      # Match the production distribution without relying on the hosted
+      # runner's APT sources. Mount the already verified build read-only.
+      - name: Validate Nginx configuration and static-site behavior (Ubuntu 26.04)
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes nginx libnginx-mod-http-headers-more-filter
-      - name: Validate Nginx configuration and static-site behavior
-        run: npm run check:nginx
+          set -euo pipefail
+          node_bin="$(realpath "$(command -v node)")"
+          docker pull ubuntu:26.04
+          docker image inspect --format '{{json .RepoDigests}}' ubuntu:26.04
+          docker run --rm --init \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/dist,target=/workspace/dist,readonly" \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/scripts,target=/workspace/scripts,readonly" \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/deploy/nginx,target=/workspace/deploy/nginx,readonly" \
+            --mount "type=bind,source=$node_bin,target=/usr/local/bin/node,readonly" \
+            --workdir /workspace ubuntu:26.04 bash -euc '
+              printf "#!/bin/sh\nexit 101\n" > /usr/sbin/policy-rc.d
+              chmod 755 /usr/sbin/policy-rc.d
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
+                nginx libnginx-mod-http-headers-more-filter libstdc++6 util-linux
+              nginx -v
+              runuser -u nobody -- /usr/local/bin/node scripts/check-nginx.mjs
+            '
       - name: Package verified dist
         id: package
         run: |
