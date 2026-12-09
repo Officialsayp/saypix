@@ -154,9 +154,14 @@ http {
       const response = await probe('/' + query, 302, { host, headers: { 'Accept-Language': accept } });
       assert.equal(response.headers.location, `/${language}/${query}`);
     }
-    for (const resource of ['/robots.txt', '/sitemap.xml', '/favicon.svg']) {
+    for (const resource of ['/robots.txt', '/sitemap.xml', '/favicon.svg', '/llms.txt', '/ru/index.md', '/en/index.md']) {
       const response = await probe(resource, 200, { host });
       assert.deepEqual(response.body, await readFile(path.join(dist, resource.slice(1))));
+      if (resource.endsWith('.md')) {
+        assert.match(response.headers['content-type'], /^text\/markdown(?:;|$)/i);
+        assert.equal(response.headers['cache-control'], 'public, max-age=0, must-revalidate');
+      }
+      if (resource === '/llms.txt') assert.match(response.headers['content-type'], /^text\/plain(?:;|$)/i);
     }
     for (const resource of ['/_headers', '/_redirects', '/no-such-document/', '/assets/missing-file.js', '/app.js']) {
       const response = await probe(resource, 404, { host });

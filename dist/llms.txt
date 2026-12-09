@@ -1,0 +1,24 @@
+# Maxim Zolotoy — maxzolotoy.com
+
+> Bilingual personal portfolio of Maxim Zolotoy (Максим Золотой), focused on Go backend engineering, technology and personal software projects.
+
+The Russian and English pages describe the same profile. Choose one language; the HTML pages are the canonical sources. The Markdown files contain the corresponding public portfolio content, including project statuses.
+
+## Portfolio
+
+- [English portfolio (Markdown)](https://maxzolotoy.com/en/index.md): Profile, technology stack, projects and contacts.
+- [Русское портфолио (Markdown)](https://maxzolotoy.com/ru/index.md): Об авторе, технологии, проекты и контакты.
+- [English portfolio (HTML)](https://maxzolotoy.com/en/): Canonical English page.
+- [Русское портфолио (HTML)](https://maxzolotoy.com/ru/): Каноническая русская страница.
+
+## Projects
+
+- [maxzolotoy.com](https://maxzolotoy.com): A bilingual personal website and portfolio covering my profile, stack, projects and direct contacts.
+- [zolotoy.dev](https://zolotoy.dev): Go platform with four services, REST APIs and an interactive demo.
+- [maxzolotoy.com source repository](https://github.com/Officialsayp/saypix)
+- [zolotoy.dev source repository](https://github.com/Officialsayp/zolotoy-dev-backend)
+
+## Other resources
+
+- [GitHub profile](https://github.com/Officialsayp): Public repositories and profile.
+- [Sitemap](https://maxzolotoy.com/sitemap.xml): Canonical portfolio URLs.

@@ -5,6 +5,7 @@ import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { build, transform } from 'esbuild';
 import { siteContent } from '../src/content.js';
 import { renderSeoMetadata } from '../src/metadata.js';
+import { renderMarkdown, renderLlmsTxt } from '../src/machine-content.js';
 import { renderNavigation, renderPage } from '../src/render.js';
 
 const root = process.cwd();
@@ -108,6 +109,10 @@ function page(variant) {
 
 await writeFile(path.join(dist, 'ru', 'index.html'), page(variants.ru));
 await writeFile(path.join(dist, 'en', 'index.html'), page(variants.en));
+for (const lang of ['ru', 'en']) {
+  await writeFile(path.join(dist, lang, 'index.md'), renderMarkdown(lang));
+}
+await writeFile(path.join(dist, 'llms.txt'), renderLlmsTxt());
 
 for (const file of [
   'favicon.svg',

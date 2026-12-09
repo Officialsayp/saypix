@@ -68,3 +68,32 @@ The deploy workflow uses a shared release lock at `/var/www/maxzolotoy/releases/
 ## Current CSS layout regression protection
 
 The existing Chromium and WebKit CI runs include `scripts/check-stack-browser.mjs`, which verifies the About/Contacts content axes against their headings, Stack/Projects alignment and code containment at narrow widths (including 320/333/334px). `scripts/check-compact-density.mjs` adds Chromium coverage for the same alignment constraints. These checks are independent of the web-server profile.
+
+## Markdown resources
+
+The build produces `/llms.txt`, `/ru/index.md` and `/en/index.md`.
+The two canonical HTML URLs and language redirects are
+unchanged. The scoped Markdown location in `site.conf` declares
+`text/markdown`; stable paths retain revalidation caching. The Nginx CI checks
+status, bytes and MIME type on both content hosts. Markdown resources are
+not new canonical portfolio sitemap entries.
+
+**Deployment boundary:** uploading a new release does not install this Nginx
+configuration. Before publishing, verify that the active host includes the
+updated location or already serves `.md` as `text/markdown`. If not, an
+authorized administrator must back up the active configuration, apply the
+reviewed scoped location to the existing content profile, run `nginx -t`,
+and reload Nginx only on success. Preserve all TLS/listener/ACME settings.
+
+Post-release acceptance (run from an independent network):
+
+```sh
+curl -fsSI https://maxzolotoy.com/llms.txt
+curl -fsSI https://maxzolotoy.com/ru/index.md
+curl -fsSI https://maxzolotoy.com/en/index.md
+curl -fsS https://maxzolotoy.com/ru/ | grep -o 'rel="alternate" type="text/markdown"[^>]*'
+```
+
+Expect HTTP 200, text/plain for llms.txt, text/markdown for the two Markdown
+resources. Verify content and discovery in both
+HTML locales and repeat on the origin host, preserving its noindex header.
