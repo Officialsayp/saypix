@@ -13,6 +13,10 @@ async function get(path, options = {}) {
 assert.equal((await get('/_health')).status, 200, 'health check failed');
 await get('/robots.txt');
 await get('/sitemap.xml');
+const llmsResponse = await get('/llms.txt');
+assert.match(llmsResponse.headers.get('content-type') || '', /^text\/plain(?:;|$)/i, 'llms.txt MIME');
+const llms = await llmsResponse.text();
+const isOriginHost = new URL(origin).hostname === 'origin.maxzolotoy.com';
 
 for (const lang of ['ru', 'en']) {
   const response = await get(`/${lang}/`);
@@ -21,6 +25,21 @@ for (const lang of ['ru', 'en']) {
   assert.match(html, new RegExp(`<html lang="${lang}"`), `/${lang}/: wrong language`);
   assert.match(html, new RegExp(`<main id="main-${lang}">`), `/${lang}/: missing prerendered content`);
 
+  const markdownPath = `/${lang}/index.md`;
+  const markdownUrl = `https://maxzolotoy.com${markdownPath}`;
+  const canonical = `<https://maxzolotoy.com/${lang}/>; rel="canonical"`;
+  assert.ok(llms.includes(markdownUrl), markdownPath + ': missing llms.txt entry');
+  assert.ok(html.includes('rel="alternate" type="text/markdown" href="' + markdownUrl + '"'), markdownPath + ': missing HTML discovery');
+  for (const method of ['GET', 'HEAD']) {
+    const markdown = await get(markdownPath, { method });
+    assert.equal(markdown.status, 200, markdownPath + ': unexpected status');
+    assert.equal(markdown.headers.get('content-type'), 'text/markdown; charset=utf-8', markdownPath + ': MIME');
+    assert.equal(markdown.headers.get('link'), canonical, markdownPath + ': canonical');
+    assert.match(markdown.headers.get('cache-control') || '', /max-age=0|no-cache/, markdownPath + ': must revalidate');
+    if (isOriginHost) assert.match(markdown.headers.get('x-robots-tag') || '', /noindex/i, markdownPath + ': origin must remain noindex');
+    if (method === 'GET') assert.match(await markdown.text(), /^# /, markdownPath + ': empty or invalid Markdown');
+    else assert.equal((await markdown.arrayBuffer()).byteLength, 0, markdownPath + ': HEAD must not contain a body');
+  }
   const assetPaths = [...new Set(
     [...html.matchAll(/(?:href|src|data-curtain-fragment)="(\/assets\/[^"]+)"/g)]
       .map(match => match[1].split('#')[0]),

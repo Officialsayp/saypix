@@ -73,14 +73,19 @@ The existing Chromium and WebKit CI runs include `scripts/check-stack-browser.mj
 
 The build produces `/llms.txt`, `/ru/index.md` and `/en/index.md`.
 The two canonical HTML URLs and language redirects are
-unchanged. The scoped Markdown location in `site.conf` declares
-`text/markdown`; stable paths retain revalidation caching. The Nginx CI checks
-status, bytes and MIME type on both content hosts. Markdown resources are
-not new canonical portfolio sitemap entries.
+unchanged. The exact Markdown locations in `site.conf` mirror the active
+Selectel configuration verified over SSH on 2026-12-09. Both content hosts
+serve UTF-8 `text/markdown` and an HTTP `Link` canonical to the corresponding
+apex HTML URL, not to the origin host. Stable paths retain revalidation
+caching; the origin remains noindex. The isolated Nginx CI checks GET, HEAD,
+conditional GET (304), Range (206), invalid Range (416), content, MIME,
+canonical, security headers and the unchanged HTML response to
+`Accept: text/markdown`. The deployment smoke test checks the live Markdown
+and llms.txt endpoints. Markdown resources are not canonical sitemap entries.
 
 **Deployment boundary:** uploading a new release does not install this Nginx
 configuration. Before publishing, verify that the active host includes the
-updated location or already serves `.md` as `text/markdown`. If not, an
+updated exact locations, UTF-8 MIME type and locale-specific canonical Link. If not, an
 authorized administrator must back up the active configuration, apply the
 reviewed scoped location to the existing content profile, run `nginx -t`,
 and reload Nginx only on success. Preserve all TLS/listener/ACME settings.
@@ -94,6 +99,10 @@ curl -fsSI https://maxzolotoy.com/en/index.md
 curl -fsS https://maxzolotoy.com/ru/ | grep -o 'rel="alternate" type="text/markdown"[^>]*'
 ```
 
-Expect HTTP 200, text/plain for llms.txt, text/markdown for the two Markdown
-resources. Verify content and discovery in both
-HTML locales and repeat on the origin host, preserving its noindex header.
+Expect HTTP 200, text/plain for llms.txt and
+`text/markdown; charset=utf-8` for both Markdown resources. Expect
+`Link: <https://maxzolotoy.com/ru/>; rel="canonical"` or the corresponding
+EN URL. Verify content and discovery in both HTML locales and repeat on the
+origin host, preserving its noindex header. The host configuration already
+implements this contract as of the 2026-12-09 SSH audit; no second reload
+is required merely to align the repository with that live configuration.
