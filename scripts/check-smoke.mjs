@@ -18,6 +18,7 @@ const redirects = new Map(
 
 function contentType(file) {
   if (file.endsWith('.html')) return 'text/html; charset=utf-8';
+  if (file.endsWith('.md')) return 'text/markdown; charset=utf-8';
   if (file.endsWith('.css')) return 'text/css; charset=utf-8';
   if (file.endsWith('.js')) return 'text/javascript; charset=utf-8';
   if (file.endsWith('.xml')) return 'application/xml; charset=utf-8';
@@ -54,9 +55,10 @@ const { port } = server.address();
 const origin = `http://127.0.0.1:${port}`;
 
 try {
-  for (const route of ['/ru/', '/en/', '/robots.txt', '/sitemap.xml']) {
+  for (const route of ['/ru/', '/en/', '/robots.txt', '/sitemap.xml', '/llms.txt', '/ru/index.md', '/en/index.md', '/privacy.html']) {
     const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
     assert.equal(response.status, 200, `${route}: expected 200`);
+    if (route.endsWith('.md')) assert.match(response.headers.get('content-type'), /^text\/markdown(?:;|$)/i);
     assert.ok((await response.arrayBuffer()).byteLength > 0, `${route}: empty response`);
   }
 

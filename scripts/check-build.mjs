@@ -445,3 +445,53 @@ for (const image of ['og-ru.png', 'og-en.png']) {
 }
 
 console.log('Static localized HTML checks passed.');
+
+/* Agent-friendly formats and privacy notice are static, not additional
+ * indexable portfolio pages. Validate their discovery and content independently. */
+const llms = await readFile(path.join(dist, 'llms.txt'), 'utf8');
+assert.match(llms, /^# Maxim Zolotoy[^\n]*\n\n> /);
+assert.ok(llms.includes('## Portfolio'));
+assert.ok(llms.includes('https://maxzolotoy.com/privacy.html'));
+for (const lang of ['ru', 'en']) {
+  const c = siteContent[lang];
+  const html = await readFile(path.join(dist, lang, 'index.html'), 'utf8');
+  const markdown = await readFile(path.join(dist, lang, 'index.md'), 'utf8');
+  const canonical = `https://maxzolotoy.com/${lang}/`;
+  assert.ok(html.includes(`<link rel="alternate" type="text/markdown" href="${canonical}index.md">`));
+  assert.ok(html.includes('<link rel="describedby" href="https://maxzolotoy.com/llms.txt">'));
+  assert.ok(html.includes(`rel="privacy-policy" href="/privacy.html#${lang}"`));
+  assert.ok(llms.includes(`(${canonical}index.md)`));
+  assert.ok(llms.includes(`(${canonical})`));
+  assert.ok(markdown.startsWith(`# ${c.hero.title}\n\n> ${c.hero.lead}\n`));
+  assert.equal(occurrences(markdown, /^# /gm), 1, 'Markdown must have one H1');
+  assert.ok(markdown.includes(`(${canonical})`));
+  for (const paragraph of c.about.body) assert.ok(markdown.includes(paragraph), 'Markdown is missing profile copy');
+  for (const group of c.stack.groups) {
+    assert.ok(markdown.includes(`### ${group.title}`));
+    for (const item of group.items) assert.ok(markdown.includes(`- ${item}\n`));
+  }
+  for (const project of c.projects.cards) {
+    assert.ok(markdown.includes(`### ${project.name}\n`));
+    assert.ok(markdown.includes(project.description));
+    assert.ok(markdown.includes(project.status));
+    for (const feature of project.highlights) assert.ok(markdown.includes(feature));
+    assert.ok(markdown.includes(project.tags.join(', ')));
+    assert.ok(markdown.includes(`(${project.url})`));
+    if (project.codeRepository) assert.ok(markdown.includes(`(${project.codeRepository})`));
+  }
+  for (const link of [`mailto:${contactLinks.email}`, contactLinks.telegram, contactLinks.github]) {
+    assert.ok(markdown.includes(`(${link})`));
+  }
+  assert.ok(markdown.includes(`(https://maxzolotoy.com/privacy.html#${lang})`));
+  assert.doesNotMatch(markdown, /<(?:script|style|html|iframe)\b/i);
+  assert.ok(Buffer.byteLength(markdown) <= 8192, 'Markdown must stay compact');
+}
+const privacy = await readFile(path.join(dist, 'privacy.html'), 'utf8');
+assert.equal(privacy, await readFile(path.join(root, 'src/privacy.html'), 'utf8'));
+assert.match(privacy, /<meta name="robots" content="noindex,follow">/);
+assert.match(privacy, /<section id="en" lang="en"/);
+assert.match(privacy, /<section id="ru" lang="ru"/);
+assert.ok(privacy.includes(`mailto:${contactLinks.email}`));
+assert.ok(privacy.includes('preferred-language') && privacy.includes('language-scroll'));
+assert.doesNotMatch(privacy, /<script\b|<form\b/i);
+console.log('Markdown, llms.txt and privacy discovery checks passed.');
