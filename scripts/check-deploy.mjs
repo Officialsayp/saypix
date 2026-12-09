@@ -39,7 +39,7 @@ assert.match(
 const transaction = await readFile(path.join(root, 'scripts', 'release.py'), 'utf8');
 assert.match(transaction, /os\.replace\(pointer, base \/ "current"\)/, 'transaction: atomic pointer replacement missing');
 assert.match(workflow, /python3 -B scripts\/test_release\.py/, 'workflow: isolated transaction tests missing');
-assert.match(workflow, /actions\/download-artifact@v4/, 'workflow: verified artifact download missing');
+assert.match(workflow, /actions\/download-artifact@[a-f0-9]{40}\b/, 'workflow: verified artifact download missing');
 assert.match(workflow, /python3 -B scripts\/release\.py send/, 'workflow: release transaction missing');
 assert.match(workflow, /node scripts\/check-remote\.mjs/, 'workflow: remote smoke test is missing');
 assert.match(runbook, /MX, SPF, DKIM, DMARC/, 'runbook: Proton Mail DNS safeguards are missing');
