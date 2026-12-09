@@ -73,4 +73,3 @@ Technologies: Go, REST API, Vue 3, TypeScript, MSW, PostgreSQL, Redis, Kafka, Do
 - [hello@maxzolotoy.com](mailto:hello@maxzolotoy.com)
 - [@max\_zolotoy](https://t.me/max_zolotoy)
 - [github.com/Officialsayp](https://github.com/Officialsayp)
-- [Privacy policy](https://maxzolotoy.com/privacy.html#en)

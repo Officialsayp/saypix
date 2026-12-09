@@ -23,11 +23,10 @@ Both `/en/` and `/ru/` are independently rendered static pages. A custom languag
 - **Technical SEO:** canonical URLs, `hreflang`, XML sitemap, Open Graph metadata, and JSON-LD structured data.
 - **Lean delivery:** no frontend framework or runtime dependencies; minified, fingerprinted assets, immutable asset caching, and automated size budgets.
 
-### Machine-readable portfolio and privacy
+### Machine-readable portfolio
 
 - [`/llms.txt`](https://maxzolotoy.com/llms.txt) is an optional agent-facing index, not a search-ranking guarantee.
 - `/en/index.md` and `/ru/index.md` are generated from the same public content as the HTML pages; HTML links advertise their Markdown alternatives. Canonical and hreflang HTML URLs remain unchanged.
-- [`/privacy.html`](https://maxzolotoy.com/privacy.html) contains a bilingual privacy notice; see [privacy review](docs/privacy-review.md) before publishing or changing data-processing claims.
 - The active Nginx profile must serve Markdown as `text/markdown`. The ordinary content deployment does not install Nginx configuration; see [Nginx deployment notes](deploy/nginx/README.md).
 
 ### Technology and architecture
@@ -93,11 +92,10 @@ maxzolotoy.com — персональный сайт и инженерное п�
 - **Техническое SEO:** canonical, `hreflang`, XML sitemap, метаданные Open Graph и структурированные данные JSON-LD.
 - **Оптимизированная загрузка:** без frontend-фреймворка и runtime-зависимостей; минификация, хеширование ресурсов, неизменяемое кеширование и автоматический контроль размера сборки.
 
-### Машиночитаемые версии и конфиденциальность
+### Машиночитаемые версии
 
 - [`/llms.txt`](https://maxzolotoy.com/llms.txt) — необязательный навигатор для ИИ-агентов, не гарантия позиций или цитирования.
 - `/ru/index.md` и `/en/index.md` автоматически формируются из общего публичного контента. HTML содержит ссылки на Markdown-альтернативы; canonical и hreflang HTML не изменяются.
-- [`/privacy.html`](https://maxzolotoy.com/privacy.html) — двуязычное уведомление о конфиденциальности; перед публикацией и изменением сведений об обработке данных см. [проверку политики](docs/privacy-review.md).
 - Действующий Nginx должен отдавать Markdown как `text/markdown`. Обычный деплой контента не устанавливает серверный конфиг; см. [инструкции Nginx](deploy/nginx/README.md).
 
 ### Технологии и архитектура

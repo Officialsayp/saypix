@@ -32,7 +32,7 @@ the system/developer instructions and tool permissions.
 | Initial language-switch bootstrap | `src/boot.js` |
 | Drag interaction and geometry | `src/curtain.js`, `src/curtain-math.js` |
 | Canonical URLs, social metadata, structured data | `src/metadata.js`, `src/sitemap.xml`, `src/robots.txt`, `src/og-*` |
-| Markdown / llms.txt and privacy | `src/machine-content.js`, `src/privacy.html`, `docs/privacy-review.md` |
+| Markdown / llms.txt | `src/machine-content.js` |
 | Icons | `src/tech-icons.svg`, `src/favicon.svg` |
 | Build and static validation | `scripts/build.mjs`, `scripts/check-*.mjs` |
 | Redirects and caching | `src/_redirects`, `src/_headers`, active `deploy/nginx/`; historical `deploy/caddy/` |
@@ -64,8 +64,7 @@ Verify the live host over SSH before operational changes.
   personal facts, contacts or project claims.
 - Generate Markdown and llms.txt from the same public RU/EN content; never add
   unverified credentials, private data, or fictitious services. Keep canonical
-  HTML URLs and hreflang intact. Before publishing privacy-policy changes, verify
-  actual host logging, providers, retention and applicable legal obligations.
+  HTML URLs and hreflang intact.
 - Keep assets local and respect the budgets in `scripts/check-sizes.mjs`.
   Fix unnecessary payload growth before proposing a budget increase.
 - `dist/` is tracked generated output. Edit sources and regenerate it; never patch

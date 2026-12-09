@@ -55,7 +55,7 @@ const { port } = server.address();
 const origin = `http://127.0.0.1:${port}`;
 
 try {
-  for (const route of ['/ru/', '/en/', '/robots.txt', '/sitemap.xml', '/llms.txt', '/ru/index.md', '/en/index.md', '/privacy.html']) {
+  for (const route of ['/ru/', '/en/', '/robots.txt', '/sitemap.xml', '/llms.txt', '/ru/index.md', '/en/index.md']) {
     const response = await fetch(`${origin}${route}`, { redirect: 'manual' });
     assert.equal(response.status, 200, `${route}: expected 200`);
     if (route.endsWith('.md')) assert.match(response.headers.get('content-type'), /^text\/markdown(?:;|$)/i);

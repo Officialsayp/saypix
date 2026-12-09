@@ -125,7 +125,6 @@ for (const file of [
   '_redirects',
   'robots.txt',
   'sitemap.xml',
-  'privacy.html',
 ]) {
   await copyFile(path.join(src, file), path.join(dist, file));
 }

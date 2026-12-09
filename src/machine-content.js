@@ -32,7 +32,7 @@ export function renderMarkdown(lang){
   if(contactLinks.email)lines.push(`- ${mdLink(c.contacts.email,`mailto:${contactLinks.email}`)}`);
   if(contactLinks.telegram)lines.push(`- ${mdLink(c.contacts.telegram,contactLinks.telegram)}`);
   if(contactLinks.github)lines.push(`- ${mdLink(c.contacts.github,contactLinks.github)}`);
-  lines.push(`- ${mdLink(ru?'Политика конфиденциальности':'Privacy policy',`${SITE_URL}/privacy.html#${lang}`)}`,'');
+  lines.push('');
   return lines.join('\n');
 }
 
@@ -51,7 +51,6 @@ export function renderLlmsTxt(){
     ...siteContent.en.projects.cards.filter(p=>p.codeRepository).map(p=>`- ${mdLink(`${p.name} source repository`,p.codeRepository)}`),'',
     '## Other resources','',
     `- [GitHub profile](${contactLinks.github}): Public repositories and profile.`,
-    `- [Privacy policy](${SITE_URL}/privacy.html): Website privacy information in Russian and English.`,
     `- [Sitemap](${SITE_URL}/sitemap.xml): Canonical portfolio URLs.`,'',
   ].join('\n');
 }

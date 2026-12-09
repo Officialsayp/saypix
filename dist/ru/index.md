@@ -73,4 +73,3 @@ Go-платформа с четырьмя сервисами, REST API и инт
 - [hello@maxzolotoy.com](mailto:hello@maxzolotoy.com)
 - [@max\_zolotoy](https://t.me/max_zolotoy)
 - [github.com/Officialsayp](https://github.com/Officialsayp)
-- [Политика конфиденциальности](https://maxzolotoy.com/privacy.html#ru)

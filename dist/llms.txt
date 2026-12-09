@@ -21,5 +21,4 @@ The Russian and English pages describe the same profile. Choose one language; th
 ## Other resources
 
 - [GitHub profile](https://github.com/Officialsayp): Public repositories and profile.
-- [Privacy policy](https://maxzolotoy.com/privacy.html): Website privacy information in Russian and English.
 - [Sitemap](https://maxzolotoy.com/sitemap.xml): Canonical portfolio URLs.

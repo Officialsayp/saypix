@@ -166,9 +166,6 @@ export function renderPage(lang, { techIconsPath } = {}) {
               ${renderContactLink('telegram', c.contacts.telegram, contactLinks.telegram, techIconsPath)}
               ${renderContactLink('github', c.contacts.github, contactLinks.github, techIconsPath)}
             </div>
-            <div class="contacts__links">
-              <a rel="privacy-policy" href="/privacy.html#${lang}">${lang === 'ru' ? 'Политика конфиденциальности' : 'Privacy policy'}</a>
-            </div>
           </div>
         </section>
       </main>
