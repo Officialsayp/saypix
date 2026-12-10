@@ -176,6 +176,13 @@ async function checkPage(file, { lang, canonicalPath }) {
     /<a\s+[^>]*class="language-edge language-edge--en"[^>]*href="\/en\/"[^>]*>/,
     `${file}: missing crawlable EN link`,
   );
+  // WCAG Label in Name: visible abbreviations are included in accessible names.
+  for (const [locale, label] of [['ru', 'RU — Русский язык'], ['en', 'EN — English language']]) {
+    const link = html.match(new RegExp('<a\\s+[^>]*class="language-edge language-edge--' + locale + '"[^>]*>[^<]*</a>'));
+    assert.ok(link, `${file}: missing ${locale} language control`);
+    assert.ok(link[0].includes('aria-label="' + label + '"'), `${file}: incorrect accessible name`);
+    assert.ok(link[0].endsWith('>' + locale.toUpperCase() + '</a>'), `${file}: visible label mismatch`);
+  }
   for (const [, id] of siteContent[lang].nav) {
     assert.ok(ids.includes(`${id}-${lang}`), `${file}: missing ${id} section`);
     assert.match(html, new RegExp(`href="#${id}-${lang}"`), `${file}: ${id} anchor navigation is not usable without JS`);

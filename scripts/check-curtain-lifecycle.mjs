@@ -28,6 +28,13 @@ async function assertCandidateResponse(response) {
 
 
 async function assertLanguageControls(page, lang) {
+  // Check real accessible names before/after curtain navigation in both engines.
+  for (const [locale, name] of [['ru', 'RU — Русский язык'], ['en', 'EN — English language']]) {
+    const link = page.getByRole('link', { name, exact: true });
+    assert.equal(await link.count(), 1, 'Expected one language link with visible label in its accessible name');
+    assert.equal(await link.getAttribute('data-lang-target'), locale);
+    assert.equal((await link.textContent()).trim(), locale.toUpperCase());
+  }
   const controls = await page.locator('.language-edge').evaluateAll(links => links.map(link => ({
     lang: link.dataset.langTarget,
     current: link.getAttribute('aria-current'),
