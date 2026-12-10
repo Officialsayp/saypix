@@ -9,6 +9,24 @@ const browser = await pw[engine].launch({
 });
 const origin = process.env.BASE_URL || 'http://127.0.0.1:4173';
 
+const cspCandidate = process.env.E2_CSP_CANDIDATE === '1';
+const expectedPolicy = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'none'; frame-src 'none'";
+async function observeCsp(page, errors) {
+  if (!cspCandidate) return;
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', event => {
+      console.warn('[csp-candidate] ' + event.effectiveDirective + ' ' + event.blockedURI);
+    });
+  });
+  page.on('console', message => {
+    if (message.text().startsWith('[csp-candidate] ')) errors.push(message.text());
+  });
+}
+async function assertCandidateResponse(response) {
+  if (cspCandidate) assert.equal((await response.allHeaders())['content-security-policy'], expectedPolicy);
+}
+
+
 async function assertLanguageControls(page, lang) {
   const controls = await page.locator('.language-edge').evaluateAll(links => links.map(link => ({
     lang: link.dataset.langTarget,
@@ -129,12 +147,13 @@ try {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const errors = [];
       page.on('pageerror', error => errors.push(String(error)));
+      await observeCsp(page, errors);
       await page.addInitScript(() => {
         window.addEventListener('pointerdown', event => {
           window.testPointerId = event.pointerId;
         }, true);
       });
-      await page.goto(`${origin}/${lang}/`);
+      await assertCandidateResponse(await page.goto(`${origin}/${lang}/`));
       const other = lang === 'ru' ? 'en' : 'ru';
       await assertIdle(page, lang, 'initial page');
 
@@ -222,7 +241,8 @@ try {
         });
         const errors = [];
         page.on('pageerror', error => errors.push(String(error)));
-        await page.goto(`${origin}/${lang}/`);
+      await observeCsp(page, errors);
+        await assertCandidateResponse(await page.goto(`${origin}/${lang}/`));
         const other = lang === 'ru' ? 'en' : 'ru';
         await assertLanguageControls(page, lang);
         await assertHint(page, true, `${mode} initial`);
@@ -260,8 +280,9 @@ try {
       const other = lang === 'ru' ? 'en' : 'ru';
       const errors = [];
       page.on('pageerror', error => errors.push(String(error)));
+      await observeCsp(page, errors);
       try {
-        await page.goto(`${origin}/${lang}/`);
+        await assertCandidateResponse(await page.goto(`${origin}/${lang}/`));
         await cancelTouch(page, lang, 'none'); // warm lazy curtain
         await assertIdle(page, lang, 'rapid-toggle warm idle');
         // Clear the intentional same-gesture click suppression introduced by
@@ -316,6 +337,30 @@ try {
       } finally {
         await page.close();
       }
+    }
+  }
+  // Negative control: prove that the local fixture enforces, not merely reports.
+  if (cspCandidate) {
+    const page = await browser.newPage();
+    try {
+      await assertCandidateResponse(await page.goto(`${origin}/en/`));
+      const blocked = await page.evaluate(() => new Promise(resolve => {
+        const timer = setTimeout(() => resolve('no CSP event'), 3000);
+        document.addEventListener('securitypolicyviolation', event => {
+          if (event.blockedURI === 'inline' && event.effectiveDirective.startsWith('script-src')) {
+            clearTimeout(timer);
+            resolve(event.effectiveDirective);
+          }
+        });
+        const script = document.createElement('script');
+        script.textContent = "document.documentElement.setAttribute('data-csp-probe', 'executed')";
+        document.head.append(script);
+      }));
+      assert.match(blocked, /^script-src/);
+      assert.equal(await page.locator('html').getAttribute('data-csp-probe'), null);
+      console.log('CSP_NEGATIVE_CONTROL_OK', engine);
+    } finally {
+      await page.close();
     }
   }
 } finally {
