@@ -31,12 +31,12 @@ jobs:
       - name: Verify strict RU/EN geometry and language curtain in Chrome
         run: |
           npm install --no-save --package-lock=false playwright-core@1.56.1
-          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/compact-ui-http.log 2>&1 &
+          python3 scripts/csp-preview.py >/tmp/compact-ui-http.log 2>&1 &
           sleep 2
           PLAYWRIGHT_MODULE=playwright-core BROWSER_EXECUTABLE="$(command -v google-chrome)" node scripts/check-compact-density.mjs
           PLAYWRIGHT_MODULE=playwright-core BROWSER_EXECUTABLE="$(command -v google-chrome)" node scripts/check-stack-browser.mjs
           PLAYWRIGHT_MODULE=playwright-core BROWSER_EXECUTABLE="$(command -v google-chrome)" node scripts/check-hero-hitbox.mjs
-          PLAYWRIGHT_MODULE=playwright-core BROWSER_EXECUTABLE="$(command -v google-chrome)" node scripts/check-curtain-lifecycle.mjs
+          E2_CSP_CANDIDATE=1 PLAYWRIGHT_MODULE=playwright-core BROWSER_EXECUTABLE="$(command -v google-chrome)" node scripts/check-curtain-lifecycle.mjs
 
   changes:
     name: Detect UI changes for WebKit
@@ -92,8 +92,8 @@ jobs:
 
       - name: Check hitbox, copy feedback and curtain lifecycle in WebKit
         run: |
-          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/copy-webkit-ci.log 2>&1 &
+          python3 scripts/csp-preview.py >/tmp/copy-webkit-ci.log 2>&1 &
           sleep 2
           PLAYWRIGHT_MODULE=playwright BROWSER_ENGINE=webkit node scripts/check-hero-hitbox.mjs
-          PLAYWRIGHT_MODULE=playwright BROWSER_ENGINE=webkit node scripts/check-curtain-lifecycle.mjs
+          E2_CSP_CANDIDATE=1 PLAYWRIGHT_MODULE=playwright BROWSER_ENGINE=webkit node scripts/check-curtain-lifecycle.mjs
           PLAYWRIGHT_MODULE=playwright BROWSER_ENGINE=webkit node scripts/check-stack-browser.mjs
