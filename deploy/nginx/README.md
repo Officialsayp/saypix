@@ -106,3 +106,24 @@ EN URL. Verify content and discovery in both HTML locales and repeat on the
 origin host, preserving its noindex header. The host configuration already
 implements this contract as of the 2026-12-09 SSH audit; no second reload
 is required merely to align the repository with that live configuration.
+
+## E2 live security policy — 2026-12-10
+
+The active HTTPS apex and technical origin use the strict CSP and initial
+HSTS max-age=300 above. The separate HTTPS www redirect server also sets
+HSTS max-age=300 via headers-more before its existing return 308. HTTP/ACME
+listeners do not send HSTS. No includeSubDomains or preload was enabled.
+The VPS currently embeds the reviewed content directives in nginx.conf;
+this repository profile is the equivalent non-secret content reference,
+not a complete automatic host installer. A local HTTP test harness exercises
+HTTPS-profile directives without changing production listeners.
+
+Chrome/WebKit CSP lifecycle and negative inline-script controls passed in CI.
+A separate loopback TLS fixture passed 29 checks, then the live scoped rollout
+passed 29 HTTP/TLS checks including redirect, Markdown Link, range and noindex.
+After reload, wait for a fresh worker to return the expected headers before
+accepting or rolling back; an immediate first probe can still reach an old
+worker. This was observed during rollout, and the timed rollback restored the
+previous config before a readiness-gated successful second application.
+The current max-age is an intentional observation-stage value. Update the
+profile, tests and reviewed host policy together if it is later increased.
