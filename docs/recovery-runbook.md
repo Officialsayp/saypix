@@ -1,5 +1,9 @@
 # Recovery Runbook — maxzolotoy.com
 
+[English](recovery-runbook.en.md) · **Русский**
+
+> **Исторические команды:** после декабрьской модернизации прямой root SSH, старые версии Ubuntu, deploy и backup/timer схемы устарели. Для текущего восстановления используйте [инфраструктурный индекс](https://github.com/Officialsayp/zolotoy-dev-infra/blob/main/docs/runbooks/operational-acceptance.md) и [независимую репетицию](https://github.com/Officialsayp/zolotoy-dev-infra/blob/main/docs/runbooks/independent-recovery-rehearsal.md). Не исполняйте исторические команды без проверки.
+
 Первоначальная версия: **2026-09-01**. Актуализация документа по GitHub и истории миграции: **2026-10-31**.
 
 > **Состояние:** действующая схема использует **Nginx** на Selectel VPS и Cloudflare как авторитетный DNS. Профиль Caddy сохранён в Git для истории/отката. Продакшен-деплой `ac8a30af87caffb898b3f7c1425077d62be7ca46` прошёл GitHub Actions с успешным origin smoke-test; это **не** подтверждает фактические пути конфигурации Nginx, метод продления TLS или состав последнего server-side backup. Перед восстановлением обязательно сверить их по SSH. Значения ниже, зафиксированные в 2026-09-01, считать историческими до повторной проверки.
