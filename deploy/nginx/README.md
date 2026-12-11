@@ -109,9 +109,9 @@ is required merely to align the repository with that live configuration.
 
 ## E2 live security policy — 2026-12-10
 
-The active HTTPS apex and technical origin use the strict CSP and initial
-HSTS max-age=604800 above. The separate HTTPS www redirect server also sets
-HSTS max-age=604800 via headers-more before its existing return 308. HTTP/ACME
+On 2026-12-10 the active HTTPS apex and technical origin used the strict CSP
+and initial HSTS max-age=300. The separate HTTPS www redirect server also set
+HSTS max-age=300 via headers-more before its existing return 308. HTTP/ACME
 listeners do not send HSTS. No includeSubDomains or preload was enabled.
 The VPS currently embeds the reviewed content directives in nginx.conf;
 this repository profile is the equivalent non-secret content reference,
