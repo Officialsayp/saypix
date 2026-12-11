@@ -131,3 +131,7 @@ Reviewed against [OpenAI AGENTS.md guidance](https://learn.chatgpt.com/docs/agen
 and [GPT-6 Astra guidance](https://developers.openai.com/api/docs/guides/latest-model)
 on 2026-09-06. Model selection and reasoning effort belong in Codex settings, not
 in this Markdown file.
+
+## Documentation languages
+
+Maintain original English technical documentation and matching Russian `*.ru.md` translations. Keep paths, commands, identifiers and dated verification evidence unchanged. Update both languages together. This AGENTS.md remains the effective instruction file; [Russian translation](AGENTS.ru.md) is a companion, not a second instruction authority. Track untranslated files explicitly in README.
