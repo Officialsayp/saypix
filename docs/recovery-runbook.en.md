@@ -567,9 +567,9 @@ ss -lntp | grep -E ':80|:443'
 systemctl list-timers --all | grep -Ei 'certbot|acme|letsencrypt|certificate|nginx' || true
 ```
 
-Before change/recovery, store actual host config and TLS material in protected storage. **Do not replace host config using only repository fragments**: TLS/listener/renewal are absent. For a new host prepare full config with existing certificate management; nginx -t before reload. Start/reload only with valid config and certificates. Check /_health, both locales, HTTPS and X-Robots-Tag on origin.
+Before change/recovery, store actual host config and TLS material in protected storage. **Do not replace host config using only repository fragments**: TLS/listener/renewal are absent. For a new host prepare full config with existing certificate management; Run `nginx -t` before `systemctl reload nginx`. Start/reload only with valid config and certificates. Check /_health, both locales, HTTPS and X-Robots-Tag on origin.
 
-Caddy in deploy/caddy/ is **historical/rollback reference**. Do not enable Caddy or apply old files to active Nginx without separately approved migration.
+Caddy in deploy/caddy/ is **historical/rollback reference**. Do not run `systemctl enable caddy` or apply old Caddy files to active Nginx without a separately approved migration plan.
 
 ## 8. Language routing
 

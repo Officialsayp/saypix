@@ -1,5 +1,7 @@
 # Resilience plan for Russian networks and direct-origin deployment
 
+**English** · [Русский](ru-network-resilience.ru.md)
+
 > **HISTORICAL INVESTIGATION / MIGRATION PLAN.** This document preserves the original Cloudflare Workers diagnosis and Caddy-based cutover proposal. The cutover subsequently completed. As of 2026-10-31, the site is served directly from Selectel using the Nginx production profile in [`deploy/nginx/`](../deploy/nginx/README.md); Cloudflare is authoritative DNS only. For current operating commands and recovery, use the [recovery runbook](recovery-runbook.md). Do **not** execute the Caddy setup/cutover steps below on a live Nginx host. The on-host TLS and certificate renewal state require direct VPS inspection.
 
 ## Scope and diagnosis

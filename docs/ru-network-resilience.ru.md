@@ -1,34 +1,34 @@
-# План устойчивости российских сетей и прямого origin deployment
+# План устойчивости в российских сетях и развёртывания напрямую с origin-сервера
 
 [English](ru-network-resilience.md) · **Русский**
 
-> **ИСТОРИЧЕСКОЕ ИССЛЕДОВАНИЕ / ПЛАН МИГРАЦИИ.** Исходная диагностика Cloudflare Workers и предложение cutover на Caddy. Переход впоследствии завершён. На 2026-10-31 сайт обслуживается напрямую Selectel с Nginx-профилем [deploy/nginx/](../deploy/nginx/README.ru.md); Cloudflare только authoritative DNS. Текущие операции и recovery — в [recovery runbook](recovery-runbook.md). **Не** выполнять Caddy setup/cutover ниже на live Nginx. TLS/renewal требуют прямой проверки VPS.
+> **ИСТОРИЧЕСКОЕ ИССЛЕДОВАНИЕ / ПЛАН МИГРАЦИИ.** Документ сохраняет исходную диагностику Cloudflare Workers и предложение о переключении на Caddy. Переход впоследствии завершён. По состоянию на 2026-10-31 сайт обслуживается напрямую с Selectel с использованием production-профиля Nginx в [`deploy/nginx/`](../deploy/nginx/README.ru.md); Cloudflare используется только как авторитетный DNS. Для актуальных эксплуатационных команд и восстановления используйте [инструкцию восстановления](recovery-runbook.md). **Не** выполняйте приведённые ниже шаги установки Caddy и переключения на действующем сервере Nginx. Состояние TLS и продления сертификатов на сервере требует непосредственной проверки VPS.
 
 ## Область и диагностика
 
-Production статический. **При исходном расследовании** путь запроса:
+Production-сайт статический. **Во время первоначального расследования сбоя** путь запроса выглядел так:
 
 ```text
 GitHub main -> Cloudflare build -> dist/ -> Workers Static Assets -> Cloudflare proxy -> visitor
 ```
 
-**После миграции:**
+**После завершённой миграции** рабочий путь выглядит так:
 
 ```text
 GitHub main -> GitHub Actions -> Selectel releases/current -> Nginx -> visitor
 Cloudflare -> DNS only (no web proxy)
 ```
 
-Проверки repo/production не показывали медленный Worker, backend, DNS, TCP, TLS или генерацию HTML. Предоставленные замеры с российского IP изолировали сбой: HTTP/2 доставка прежнего app.js 21 742 байта останавливалась около 17–18 КБ и истекал timeout, HTTP/1.1 завершался. Cloudflare документировал throttling российских ISP после первых 16 КБ. Frontend может снизить вероятность/последствия, но не чинит ISP/Cloudflare путь.
+Проверки репозитория и production не выявили проблем медленного Worker, backend, DNS, TCP, TLS или генерации HTML. Предоставленные замеры с российского IP изолировали сбой, при котором доставка прежнего `app.js` размером 21 742 байта по HTTP/2 останавливается примерно на 17–18 КБ и завершается по тайм-ауту, тогда как HTTP/1.1 работает до конца. Cloudflare документировал ограничение трафика Cloudflare российскими провайдерами после первых 16 КБ. Изменения frontend могут снизить вероятность и влияние сбоя, но не способны исправить сетевой путь между провайдером и Cloudflare.
 
-Разделять:
+Различайте два результата:
 
-- **Mitigation:** prerendered no-JS pages, очень маленький bootstrap, lazy curtain code/content, fingerprinted assets и immutable cache.
-- **Окончательное сетевое решение:** web traffic напрямую VPS, DNS only в Cloudflare, после проверки unproxied origin из России и Европы.
+- **Снижение последствий:** предварительно отрисованные страницы без JavaScript, очень маленький загрузочный модуль, отложенная загрузка кода и контента шторки, ресурсы с отпечатками содержимого в именах и неизменяемое браузерное кеширование.
+- **Окончательное сетевое решение:** обслуживать веб-трафик напрямую с VPS, установив для DNS-записей Cloudflare режим **DNS only**, после успешной проверки непроксируемого имени origin из России и Европы.
 
-## Baseline (commit 76aa624)
+## Исходное состояние (коммит `76aa624`)
 
-npm test и npm run build прошли до правок. Исходный request graph:
+`npm test` и `npm run build` успешно выполнены до изменений. Исходный граф начальных запросов:
 
 ```text
 /ru/ or /en/
@@ -39,23 +39,24 @@ npm test и npm run build прошли до правок. Исходный reque
     └── /curtain-math.js               938 B
 ```
 
-App.js 21,7 КБ, но static module graph требовал 36 070 байт JS при первом load. Assets имели stable names, production Cache-Control public, max-age=0, must-revalidate для HTML/CSS/JS.
+Хотя один `app.js` занимал 21,7 КБ, статический граф модулей браузера требовал 36 070 байт JavaScript при первой загрузке. Все ресурсы имели стабильные имена файлов, а production возвращал `Cache-Control: public, max-age=0,
+must-revalidate` для HTML, CSS и JavaScript.
 
-Исходные размеры:
+Исходные размеры ресурсов:
 
-| Файл | Raw | Gzip | Brotli | Initial? |
+| Файл | Без сжатия | Gzip | Brotli | Начальная загрузка? |
 |---|---:|---:|---:|---|
 | `ru/index.html` | 14,536 B | 3,713 B | 3,010 B | да |
 | `en/index.html` | 12,619 B | 3,248 B | 2,559 B | да |
 | `styles.css` | 12,561 B | 3,647 B | 3,122 B | да |
 | `app.js` | 21,742 B | 5,789 B | 5,004 B | да |
-| `render.js` | 4,428 B | 1,360 B | 1,115 B | да, импорт |
-| `content.js` | 8,962 B | 2,995 B | 2,427 B | да, импорт |
-| `curtain-math.js` | 938 B | 399 B | 347 B | да, импорт |
+| `render.js` | 4,428 B | 1,360 B | 1,115 B | да, импортируется |
+| `content.js` | 8,962 B | 2,995 B | 2,427 B | да, импортируется |
+| `curtain-math.js` | 938 B | 399 B | 347 B | да, импортируется |
 
-Локализованный контент уже prerendered HTML. Дефект — весь enhancement code и второй язык оставались в initial JS dependency graph.
+Основной локализованный контент уже был предварительно отрисован в HTML. Главный дефект состоял в том, что весь код интерактивных улучшений и данные альтернативного языка оставались в графе начальных JavaScript-зависимостей.
 
-## Реализованная frontend architecture
+## Реализованная архитектура frontend
 
 ```text
 /ru/ or /en/
@@ -67,104 +68,128 @@ App.js 21,7 КБ, но static module graph требовал 36 070 байт JS �
         └── fetch: fingerprinted alternate-language HTML fragment
 ```
 
-Import и fragment request параллельны. Bootstrap не блокирует обычную language-link navigation при недоступном enhancement. При сбое lazy-запроса /ru/ и /en/ обычные ссылки. При prefers-reduced-motion: reduce шторка не загружается, используется семантическая навигация.
+Импорт модуля и запрос фрагмента начинаются параллельно. Загрузочный модуль никогда не препятствует обычному переходу по языковой ссылке, если интерактивное улучшение недоступно. При сбое любого из отложенных запросов `/ru/` и `/en/` остаются обычными ссылками. При `prefers-reduced-motion: reduce` шторка не загружается и непосредственно используется семантическая навигация по ссылкам.
 
-Generated HTML сохраняет весь видимый текст, About/Stack/Projects/Contacts, anchors и project/contact links, настоящие /ru/ и /en/, canonical/hreflang/Open Graph/Twitter/JSON-LD.
+Сгенерированный HTML по-прежнему содержит:
 
-Alternate fragment inert до вставки в существующий aria-hidden/inert layer. Сохранены 50% threshold, velocity-aware snap, Pointer Events, keyboard fallback, geometry sync, Safari workarounds и local language preference.
+- весь видимый текст страницы;
+- разделы About, Stack, Projects и Contacts;
+- навигацию по якорям и ссылки на проекты и контакты;
+- настоящие ссылки `/ru/` и `/en/`;
+- метаданные canonical, hreflang, Open Graph, Twitter и JSON-LD.
 
-## Asset и cache policy
+Альтернативный фрагмент неактивен, пока модуль шторки не вставит его в существующий слой `aria-hidden`/`inert`. Сохранены порог 50%, фиксация с учётом скорости движения, Pointer Events, запасной способ управления с клавиатуры, синхронизация геометрии, обходы особенностей Safari и локальное языковое предпочтение.
 
-Build output минифицирован без минификации sources. CSS/bootstrap/curtain/fragments — content-fingerprinted.
+## Политика ресурсов и кеширования
 
-Бюджеты исторического этапа scripts/check-sizes.mjs:
+Результат сборки минифицируется без минификации исходников. CSS, загрузочный модуль, код шторки и фрагменты альтернативных языков используют имена с отпечатками содержимого.
 
-| Ресурс | Raw budget | Loading class |
+Бюджеты на момент описанного этапа, контролируемые `scripts/check-sizes.mjs`:
+
+| Ресурс | Бюджет без сжатия | Класс загрузки |
 |---|---:|---|
-| RU HTML | 14 KiB | initial |
-| EN HTML | 12 KiB | initial |
-| CSS | 12 KiB | initial |
-| bootstrap JS | 2 KiB | initial |
-| curtain JS | 12 KiB | lazy |
-| каждый language fragment | 8 KiB | lazy |
+| RU HTML | 14 KiB | начальная |
+| EN HTML | 12 KiB | начальная |
+| CSS | 12 KiB | начальная |
+| загрузочный JS | 2 KiB | начальная |
+| JS шторки | 12 KiB | отложенная |
+| каждый языковой фрагмент | 8 KiB | отложенная |
 
-RU требует 14 KiB для UTF-8 и полного SEO/JSON-LD. Не удалять информацию ради произвольных 12 KiB, ослабляя no-JS и SEO.
+RU-документ требует бюджета 14 KiB, поскольку намеренно сохраняются русскоязычный текст UTF-8 и полный граф SEO/JSON-LD. Удаление этих сведений только для достижения произвольной цели 12 KiB ослабило бы требования работы без JavaScript и SEO.
 
-Browser cache:
+Политика кеширования браузера:
 
-- /assets/*: public, max-age=31536000, immutable;
-- HTML/stable names: public, max-age=0, must-revalidate.
+- `/assets/*`: `public, max-age=31536000, immutable`;
+- HTML и файлы со стабильными именами: `public, max-age=0, must-revalidate`.
 
-Cloudflare Workers Static Assets позволяет переопределять default cache header generated _headers. Immutable безопасен только при fingerprinted всех /assets/.
+Cloudflare Workers Static Assets поддерживает переопределение заголовка кеширования по умолчанию через сгенерированный файл `_headers`. Неизменяемое кеширование безопасно только потому, что все файлы в `/assets/` имеют имена с отпечатками содержимого.
 
-## Canonical redirect policy
+## Политика канонических перенаправлений
 
-Историческая source of truth language aliases:
+В исходном плане репозиторий является источником истины для алиасов языковых путей:
 
-- / → /en/;
-- /ru, /ru.html, /ru/index, /ru/index.html → /ru/;
-- /en, /en.html, /en/index, /en/index.html → /en/.
+- `/` → `/en/`;
+- `/ru`, `/ru.html`, `/ru/index`, `/ru/index.html` → `/ru/`;
+- `/en`, `/en.html`, `/en/index`, `/en/index.html` → `/en/`.
 
-Hosting нормализует только host/protocol: HTTP→HTTPS и www.maxzolotoy.com→maxzolotoy.com с URI. Не добавлять ещё dashboard rule для /, /ru, /en. Проверять, что старый Cloudflare root redirect disabled и не конфликтует с src/_redirects. Дополнительные redirect layers не решают ISP failure. Текущий root Accept-Language описан ниже.
+Уровень хостинга отвечает только за нормализацию хоста и протокола:
 
-## Direct-origin files
+- HTTP → HTTPS с сохранением URI;
+- `www.maxzolotoy.com` → `maxzolotoy.com` с сохранением URI.
 
-Первоначальный Caddy plan (история/reference-only):
+Не добавляйте ещё одно правило панели управления для `/`, `/ru` или `/en`. В Cloudflare вручную убедитесь, что старое правило корневого перенаправления отключено и не конфликтует с `src/_redirects`. Дополнительные уровни перенаправлений Cloudflare не исправляют сбой российского провайдера. Действующее поведение корневого пути с Accept-Language описано ниже.
 
-- deploy/caddy/Caddyfile.origin для origin.maxzolotoy.com;
-- deploy/caddy/Caddyfile.production для apex/www;
-- deploy/caddy/site.caddy для shared behavior.
+## Файлы прямого развёртывания
 
-Оба: /var/www/maxzolotoy/current, HTTP/1.1 и HTTP/2 при диагностике, automatic HTTPS, canonical locale URLs/query, security/cache, /_health, скрытые _headers/_redirects, Zstandard/gzip. Origin дополнительно X-Robots-Tag: noindex, nofollow, чтобы не конкурировать с canonical pages.
+В исходном плане миграции использовались следующие обычные профили Caddy (теперь только исторические справочные материалы):
 
-## VPS provisioning (исторический Caddy plan — не исполнять на текущем Nginx)
+- `deploy/caddy/Caddyfile.origin` для `origin.maxzolotoy.com`;
+- `deploy/caddy/Caddyfile.production` для окончательного переключения apex/www;
+- `deploy/caddy/site.caddy` для общего поведения статического сайта.
 
-Поддерживаемый Debian/Ubuntu, адаптировать package commands.
+Оба профиля:
 
-1. Создать non-root deploy с SSH key.
-2. Проверить вторую key-authenticated SSH session, затем PermitRootLogin no, PasswordAuthentication no, KbdInteractiveAuthentication no.
-3. Firewall только TCP 22,80,443. UDP443 не нужен при disabled HTTP/3.
-4. Automatic security updates.
-5. Caddy из официального repo.
-6. Release dirs readable caddy:
+- обслуживают `/var/www/maxzolotoy/current`;
+- во время диагностики поддерживают только HTTP/1.1 и HTTP/2;
+- используют автоматический HTTPS Caddy;
+- сохраняют канонические локализованные URL и строки запроса;
+- возвращают заголовки безопасности и кеширования;
+- предоставляют `/_health`;
+- не предоставляют `_headers` и `_redirects`;
+- сжимают текстовые ответы с помощью Zstandard или gzip.
 
-```bash
+Профиль origin также возвращает `X-Robots-Tag: noindex, nofollow`, чтобы диагностическое имя хоста не конкурировало с каноническими production-страницами.
+
+## Подготовка VPS (исторический план Caddy — не выполнять на действующем Nginx)
+
+Используйте актуальный поддерживаемый выпуск Debian или Ubuntu. Команды ниже описывают требуемое состояние; адаптируйте команды управления пакетами к выбранному дистрибутиву.
+
+1. Создайте непривилегированного пользователя развёртывания (например, `deploy`) с SSH-ключом.
+2. Убедитесь, что работает вторая SSH-сессия с аутентификацией по ключу, затем установите `PermitRootLogin no`, `PasswordAuthentication no` и `KbdInteractiveAuthentication no` в конфигурации SSH-сервера.
+3. Разрешите в межсетевом экране только TCP-порты 22, 80 и 443. UDP 443 не нужен, пока HTTP/3 отключён.
+4. Включите автоматические обновления безопасности.
+5. Установите Caddy из официального репозитория пакетов.
+6. Подготовьте каталоги релизов, доступные для чтения пользователю сервиса `caddy`:
+
+   ```bash
    sudo install -d -o deploy -g caddy -m 0755 /var/www/maxzolotoy
    sudo install -d -o deploy -g caddy -m 0755 /var/www/maxzolotoy/releases
    ```
 
-7. site.caddy и Caddyfile.origin в /etc/caddy, origin как /etc/caddy/Caddyfile.
-8. Validate до reload:
+7. Скопируйте `site.caddy` и `Caddyfile.origin` в `/etc/caddy`; установите файл origin как `/etc/caddy/Caddyfile`.
+8. Проверьте конфигурацию перед перезагрузкой:
 
-```bash
+   ```bash
    sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
    sudo systemctl reload caddy
    ```
 
-Caddy читает /var/www, не home. Нет app secrets и Node production server. При key-only SSH/restricted firewall fail2ban опционален; пересмотреть при sustained authentication attacks.
+Сервис Caddy читает файлы из `/var/www`, а не из домашнего каталога. Он работает без секретов приложения и без production-сервера Node.
 
-## Staging DNS и GitHub Actions (исторические pre-cutover steps)
+При SSH только по ключам и ограничивающем межсетевом экране fail2ban необязателен. Пересмотрите это решение, если журналы покажут устойчивые атаки на аутентификацию.
 
-Перед apex:
+## DNS staging и GitHub Actions (исторические шаги до переключения)
+
+До любых изменений apex создайте:
 
 ```text
 origin.maxzolotoy.com  A     <VPS IPv4>   DNS only
 origin.maxzolotoy.com  AAAA  <VPS IPv6>   DNS only (only if IPv6 is configured)
 ```
 
-Grey cloud DNS only, не orange. AAAA только если IPv6 firewall/routing/listener работает.
+Значок облака Cloudflare должен быть серым (**DNS only**), а не оранжевым. Не создавайте AAAA-запись, пока межсетевой экран, маршрутизация VPS и listener Caddy не работают по IPv6.
 
-Environment direct-origin:
+Настройте окружение GitHub `direct-origin`:
 
-- VPS_HOST — SSH hostname/IP;
-- VPS_USER — non-root deployment user;
-- VPS_SSH_KEY — private deploy key;
-- VPS_KNOWN_HOSTS — out-of-band verified host key;
-- VPS_ORIGIN_HOST — origin.maxzolotoy.com.
+- `VPS_HOST` — имя или IP SSH-хоста;
+- `VPS_USER` — непривилегированный пользователь развёртывания;
+- `VPS_SSH_KEY` — закрытый ключ развёртывания;
+- `VPS_KNOWN_HOSTS` — ключ хоста, проверенный независимым способом;
+- `VPS_ORIGIN_HOST` — `origin.maxzolotoy.com`.
 
-DIRECT_ORIGIN_DEPLOY_ENABLED=true только после readiness VPS, DNS-only origin, TLS, permissions. Иначе verification без deployment, чтобы не нарушить прежний Cloudflare path.
+Установите переменную репозитория `DIRECT_ORIGIN_DEPLOY_ENABLED=true` только после готовности VPS, DNS-only записи origin, TLS и прав доступа. До этого workflow выполняет проверку, но пропускает развёртывание, поэтому прежний production-маршрут Cloudflare не нарушается.
 
-Исторический deployment sequence:
+Последовательность развёртывания:
 
 ```text
 push main -> npm ci -> npm test -> build -> tar dist
@@ -172,11 +197,11 @@ push main -> npm ci -> npm test -> build -> tar dist
           -> atomic current symlink replacement -> remote smoke test
 ```
 
-Секреты не хранятся в repo.
+Секреты в репозитории не хранятся.
 
-## Origin comparison test
+## Сравнительная проверка origin
 
-Из российского и европейского IP/VPN. Повторить запросы, фиксировать полный byte count. Заменить asset paths текущими fingerprinted bootstrap/lazy curtain из npm run build.
+Выполняйте с российского IP и европейского IP/VPN. Повторите каждый запрос несколько раз и сохраните полный размер полученных данных. Замените путь ресурса на актуальные пути загрузочного модуля и отложенной шторки с отпечатками содержимого, которые выводит `npm run build`.
 
 ```bash
 curl --http1.1 -sS -o /dev/null -w 'code=%{http_code} bytes=%{size_download} ttfb=%{time_starttransfer} total=%{time_total}\n' https://maxzolotoy.com/ru/
@@ -186,58 +211,70 @@ curl --http2 -sS -o /dev/null -w 'code=%{http_code} bytes=%{size_download} ttfb=
 node scripts/check-remote.mjs https://origin.maxzolotoy.com
 ```
 
-Скачать все referenced /assets/* обоими protocols. Успех — ожидаемый размер без timeout в повторных runs. Стабильный DNS-only origin из России при зависающем proxied host подтверждает диагноз.
+Также загрузите каждый используемый URL `/assets/*` с обеими версиями протокола. Успех означает получение ожидаемого количества байтов без тайм-аутов в повторных запусках. Если DNS-only origin стабилен из России, а проксируемое имя всё ещё зависает, сетевой диагноз подтверждён.
 
-HTTP/3 можно временно выключить для сравнения, но сбой возникает и на HTTP/2. Не считать HTTP/3 единственной причиной или обещать исправление.
+Cloudflare HTTP/3 можно временно отключить во время сравнения, чтобы исключить одну переменную, но известный сбой возникает и по HTTP/2. Не считайте HTTP/3 единственной причиной и не обещайте, что его отключение исправит проблему.
 
-## Safe production cutover (завершено; только история)
+## Безопасное переключение production (завершено; только исторические инструкции)
 
-После origin comparison:
+Продолжайте только после успешного сравнения origin.
 
-1. Record/export DNS и redirect settings.
-2. Verify MX/SPF/DKIM/DMARC/Proton verification, не менять.
-3. Заранее уменьшить TTL только web A/AAAA/CNAME.
-4. Deploy/test exact candidate на origin.maxzolotoy.com.
-5. Установить/validate Caddyfile.production; не reload до готовности apex/www DNS для automatic HTTPS либо безопасно pre-stage certificates.
-6. Только web records: apex A/AAAA→VPS DNS only; www→VPS/apex DNS only.
-7. Reload Caddy, verify issuance, /ru/, /en/, /robots.txt, /sitemap.xml, assets, redirects, /_health.
-8. Повторить HTTP/1.1, HTTP/2, browser из России/Европы.
-9. Проверить Yandexbot/Googlebot и Webmaster/Search Console.
-10. Оставить previous Workers deployment на период observation.
+1. Зафиксируйте/экспортируйте текущие настройки DNS и перенаправлений Cloudflare.
+2. Проверьте MX, SPF, DKIM, DMARC и записи верификации Proton. Не изменяйте их.
+3. Заранее уменьшите TTL только веб-записей A/AAAA/CNAME.
+4. Разверните и проверьте точный кандидат релиза на `origin.maxzolotoy.com`.
+5. Установите и проверьте `Caddyfile.production` на VPS. Не перезагружайте его, пока DNS apex/www не сможет удовлетворить условия автоматического HTTPS, либо заранее безопасно подготовьте сертификаты.
+6. Измените только веб-записи:
+   - apex A/AAAA → VPS, **DNS only**;
+   - `www` → VPS/apex, **DNS only**.
+7. Перезагрузите Caddy и проверьте выдачу сертификата, `/ru/`, `/en/`, `/robots.txt`, `/sitemap.xml`, ресурсы, перенаправления и `/_health`.
+8. Повторите проверки HTTP/1.1, HTTP/2 и браузера из России и Европы.
+9. Повторно проверьте доступ Yandexbot/Googlebot и состояние Webmaster/Search Console.
+10. Сохраняйте доступным предыдущее развёртывание Cloudflare Workers в течение периода наблюдения.
 
-Первоначальный /→/en/ фиксированный. Current Nginx deploy/nginx/http-maps.conf выбирает /ru/ только если Accept-Language начинается с ru (региональные/quality формы); иначе /en/. Explicit /ru/ и /en/ не geo-forced. External GeoIP API не нужен.
+В первоначальном плане использовалось фиксированное перенаправление `/` → `/en/` по умолчанию. Действующий Nginx `deploy/nginx/http-maps.conf` выбирает `/ru/` только если `Accept-Language` начинается с `ru` (включая обычные региональные формы и параметры качества); иначе выбирает `/en/`. Явные URL `/ru/` и `/en/` никогда не перенаправляются принудительно по геолокации. Внешний GeoIP API не должен находиться на пути запроса.
 
-## Rollback
+## Откат
 
-Frontend:
+Откат frontend:
 
-1. Revert через Git и deploy last known-good commit.
-2. Fingerprinted names исключают смешение старых/новых HTML/assets; atomic release исключает partial copy.
+1. Отмените изменение через Git и разверните последний заведомо исправный коммит.
+2. Имена с отпечатками содержимого предотвращают смешивание старых и новых HTML и ресурсов; атомарные релизы предотвращают частичное копирование.
 
-Direct origin (исторический план; действующий release-lock/transaction имеет приоритет):
+Откат релиза direct-origin (исторический план; действующая транзакция релиза и её блокировка имеют приоритет):
 
-1. Атомарно current на previous release.
-2. Reload не нужен только при switch symlink.
-3. node scripts/check-remote.mjs против origin.
+1. Атомарно укажите `/var/www/maxzolotoy/current` на предыдущий релиз.
+2. Перезагрузка не нужна, если меняется только цель симлинка.
+3. Запустите `node scripts/check-remote.mjs` против origin.
 
-DNS rollback (отдельное разрешение):
+Откат переключения DNS (требуется отдельное разрешение):
 
-1. Восстановить сохранённые apex/www Cloudflare-proxied web records.
-2. Не трогать Proton Mail.
-3. Verify Workers, TLS, /ru/, /en/ до завершения.
+1. Восстановите только сохранённые проксируемые веб-записи Cloudflare для apex/www.
+2. Не изменяйте записи Proton Mail.
+3. Проверьте развёртывание Workers, TLS, `/ru/` и `/en/` до объявления отката завершённым.
 
-DNS caches не гарантируют мгновенный rollback; поэтому снижается TTL и оба origins остаются healthy при observation.
+Кеши DNS могут сделать откат не мгновенным; поэтому TTL снижается, а оба origin сохраняются исправными на протяжении периода наблюдения.
 
-## Оставшиеся внешние работы на момент исходного плана
+## Оставшиеся внешние работы (на момент исходного плана миграции)
 
-Границы исходного плана, **не утверждение, что cutover ещё pending**. Live ops требуют host access для TLS/services/network.
+Это границы первоначального плана, **а не утверждение, что переключение всё ещё не завершено**. Для действующей эксплуатации необходим доступ к серверу для проверки TLS, процессов сервисов и внешних сетей.
 
-Repo work сам не может provision/secure VPS, создать DNS-only origin, выпустить первый TLS до DNS, тестировать реальный российский ISP, проверять/удалять конфликтующие dashboard redirects, toggle HTTP/3 и безопасно провести final apex cutover без owner credentials. Эти шаги намеренно owner-controlled, граница mitigation и definitive network fix.
+Работа только с репозиторием не позволяет:
+
+- подготовить или защитить VPS;
+- создать DNS-only запись origin;
+- выпустить первый публичный TLS-сертификат до того, как DNS указывает на VPS;
+- протестировать реальный сетевой путь российского провайдера;
+- проверить или удалить конфликтующие правила перенаправлений в панели Cloudflare;
+- переключить Cloudflare HTTP/3;
+- безопасно выполнить окончательное переключение apex без учётных данных владельца.
+
+Эти шаги намеренно остаются под контролем владельца. Они представляют границу между выполненным снижением последствий и окончательным сетевым решением.
 
 ## Основные источники
 
-- [Cloudflare: российские пользователи и throttling 16 KB](https://blog.cloudflare.com/russian-internet-users-are-unable-to-access-the-open-internet/)
-- [Workers Static Assets: custom _headers](https://developers.cloudflare.com/workers/static-assets/headers/)
-- [Caddy protocols h1/h2/h3](https://caddyserver.com/docs/caddyfile/options#protocols)
-- [Caddy static file server](https://caddyserver.com/docs/caddyfile/directives/file_server)
-- [Caddy redirect URI preservation](https://caddyserver.com/docs/caddyfile/directives/redir)
+- [Cloudflare: российские пользователи и схема ограничения трафика после 16 КБ](https://blog.cloudflare.com/russian-internet-users-are-unable-to-access-the-open-internet/)
+- [Cloudflare Workers Static Assets: пользовательские `_headers`](https://developers.cloudflare.com/workers/static-assets/headers/)
+- [Протоколы сервера Caddy (`h1`, `h2`, `h3`)](https://caddyserver.com/docs/caddyfile/options#protocols)
+- [Caddy: сервер статических файлов](https://caddyserver.com/docs/caddyfile/directives/file_server)
+- [Caddy: сохранение URI при перенаправлении](https://caddyserver.com/docs/caddyfile/directives/redir)
