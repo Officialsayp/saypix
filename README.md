@@ -142,3 +142,11 @@ npm run check:nginx   # Проверить Nginx (нужны nginx и headers-mo
 Production-сайт обслуживается **Nginx на Selectel VPS**; Cloudflare используется только как авторитетный DNS. Прежний профиль Caddy сохранён для истории и отката, но не является активным веб-сервером. Настройки TLS и продления сертификатов управляются на сервере отдельно от Nginx-фрагментов в репозитории. При включённом деплое GitHub Actions публикует изменения из `main`, атомарно переключает релиз и проверяет origin с помощью smoke-теста. См. [профиль Nginx](deploy/nginx/README.md).
 
 Эксплуатация и порядок отката: [Recovery Runbook](docs/recovery-runbook.md).
+
+## Documentation languages / Языки документации
+
+- [Nginx profile — English](deploy/nginx/README.md) · [Русский](deploy/nginx/README.ru.md)
+- [Direct-origin deployment — English](docs/direct-origin-deployment.md) · [Русский](docs/direct-origin-deployment.ru.md)
+- [Curtain V2 — English](docs/curtain-pointer-lock-v2.md) · [Русский](docs/curtain-pointer-lock-v2.ru.md)
+- [Repository instructions — English](AGENTS.md) · [Русский](AGENTS.ru.md)
+- [Recovery runbook — English](docs/recovery-runbook.md) and [network resilience — English](docs/ru-network-resilience.md): Russian translations pending. / Русские переводы этих двух документов ещё не готовы.
