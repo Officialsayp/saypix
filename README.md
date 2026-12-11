@@ -149,4 +149,7 @@ Production-сайт обслуживается **Nginx на Selectel VPS**; Clou
 - [Direct-origin deployment — English](docs/direct-origin-deployment.md) · [Русский](docs/direct-origin-deployment.ru.md)
 - [Curtain V2 — English](docs/curtain-pointer-lock-v2.md) · [Русский](docs/curtain-pointer-lock-v2.ru.md)
 - [Repository instructions — English](AGENTS.md) · [Русский](AGENTS.ru.md)
-- [Recovery runbook — English](docs/recovery-runbook.md) and [network resilience — English](docs/ru-network-resilience.md): Russian translations pending. / Русские переводы этих двух документов ещё не готовы.
+- [Recovery runbook — English](docs/recovery-runbook.en.md) · [Русский](docs/recovery-runbook.md)
+- [Network resilience — English](docs/ru-network-resilience.md) · [Русский](docs/ru-network-resilience.ru.md)
+
+All original Markdown documents are available in both languages. / Все исходные Markdown-документы доступны на обоих языках.
