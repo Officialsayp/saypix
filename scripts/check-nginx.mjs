@@ -66,7 +66,7 @@ function request(urlPath, { method = 'GET', host = 'maxzolotoy.com', headers = {
 }
 
 function security(response, host) {
-  assert.equal(response.headers['strict-transport-security'], 'max-age=300');
+  assert.equal(response.headers['strict-transport-security'], 'max-age=604800');
   assert.equal(response.headers['content-security-policy'], "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'none'; frame-src 'none'");
   assert.equal(response.headers['x-content-type-options'], 'nosniff');
   assert.equal(response.headers['referrer-policy'], 'strict-origin-when-cross-origin');
