@@ -110,8 +110,8 @@ is required merely to align the repository with that live configuration.
 ## E2 live security policy — 2026-12-10
 
 The active HTTPS apex and technical origin use the strict CSP and initial
-HSTS max-age=300 above. The separate HTTPS www redirect server also sets
-HSTS max-age=300 via headers-more before its existing return 308. HTTP/ACME
+HSTS max-age=604800 above. The separate HTTPS www redirect server also sets
+HSTS max-age=604800 via headers-more before its existing return 308. HTTP/ACME
 listeners do not send HSTS. No includeSubDomains or preload was enabled.
 The VPS currently embeds the reviewed content directives in nginx.conf;
 this repository profile is the equivalent non-secret content reference,
@@ -127,3 +127,5 @@ worker. This was observed during rollout, and the timed rollback restored the
 previous config before a readiness-gated successful second application.
 The current max-age is an intentional observation-stage value. Update the
 profile, tests and reviewed host policy together if it is later increased.
+
+**2026-12-12 MSK, HSTS stage 1:** all three Saypix HTTPS names now send `max-age=604800` after successful controlled production certificate renewal. No `includeSubDomains` or `preload`. HTTP/ACME remains unchanged. Observe for seven days before any next approved increase. The fully unattended issuance remains a separate future observation. See the [operational acceptance index](https://github.com/Officialsayp/zolotoy-dev-infra/blob/main/docs/runbooks/operational-acceptance.md).
