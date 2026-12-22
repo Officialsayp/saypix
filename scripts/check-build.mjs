@@ -67,6 +67,14 @@ function expectMeta(html, attribute, key, value, file) {
   assert.equal(occurrences(html, new RegExp(escapeRegExp(tag), 'g')), 1, `${file}: invalid ${key} metadata`);
 }
 
+function checkProjectTitleLinks(html, lang, file) {
+  for (const project of siteContent[lang].projects.cards) {
+    const title = `<h3><a class="project-card__title-link" href="${project.url}" target="_blank" rel="noreferrer">${project.name}</a></h3>`;
+    assert.equal(occurrences(html, new RegExp(escapeRegExp(title), 'g')), 1,
+      `${file}: missing clickable project heading ${project.id}`);
+  }
+}
+
 async function checkPage(file, { lang, canonicalPath }) {
   const html = await readFile(path.join(dist, file), 'utf8');
   checkGoProfileOutput(html, file);
@@ -129,10 +137,10 @@ async function checkPage(file, { lang, canonicalPath }) {
     html.includes(`<div class="section__body">${siteContent[lang].about.body.map(paragraph => `<p>${paragraph}</p>`).join('')}</div>`),
     `${file}: about body must render as semantic paragraphs`,
   );
+  checkProjectTitleLinks(html, lang, file);
   assert.doesNotMatch(html, /Repository link coming soon|Репозиторий будет добавлен/i, `${file}: project placeholder leaked into production`);
   for (const project of siteContent[lang].projects.cards) {
     assert.match(project.url, /^https:\/\//, `${file}: project URL must be absolute HTTPS`);
-    assert.ok(html.includes(`<h3>${project.name}</h3>`), `${file}: missing visible project ${project.id}`);
     assert.ok(
       html.includes(`<a class="project-card__link" href="${project.url}" target="_blank" rel="noreferrer">${project.linkLabel}`),
       `${file}: missing crawlable project link ${project.id}`,
@@ -290,6 +298,7 @@ for (const lang of ['ru', 'en']) {
   const fragmentName = fragmentAssets.find(file => file.startsWith(`page-${lang}.`));
   const fragment = await readFile(path.join(dist, 'assets', fragmentName), 'utf8');
   checkGoProfileOutput(fragment, fragmentName);
+  checkProjectTitleLinks(fragment, lang, fragmentName);
   assert.match(fragment, new RegExp(`^<div class="page" lang="${lang}">`), `${fragmentName}: wrong fragment language`);
   assert.ok(
     fragment.includes(expectedHeroHeading(siteContent[lang].hero.title)),

@@ -500,6 +500,9 @@ button { font: inherit; }
 /* Draw lines only between projects; outer section boundaries stay full width. */
 .project-card + .project-card { border-top: 1px solid var(--line); }
 .project-card h3 { margin: 0 0 10px; font-size: clamp(26px, 3vw, 38px); letter-spacing: -.035em; }
+.project-card__title-link { text-decoration: none; text-underline-offset: .15em; }
+.project-card__title-link:hover { text-decoration: underline; }
+.project-card__title-link:focus-visible { outline: 2px solid #9eb6f7; outline-offset: 5px; border-radius: 2px; }
 .project-card p { margin: 0; max-width: 820px; color: var(--muted); line-height: 1.65; }
 .project-card__highlights {
   display: block;
