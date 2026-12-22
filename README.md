@@ -5,6 +5,8 @@
 [English](#english) · [Русский](#русский)  
 **Live:** [English](https://maxzolotoy.com/en/) · [Русский](https://maxzolotoy.com/ru/)
 
+[Review and reuse / Просмотр и использование](COPYRIGHT.txt)
+
 ---
 
 ## English
@@ -156,6 +158,6 @@ All original Markdown documents are available in both languages. / Все исх
 
 ## Copyright / Авторские права
 
-All rights reserved for original project materials. [Reuse and permissions](COPYRIGHT.txt).
+You may review the implementation for hiring or technical assessment without asking. [Reuse requires permission](COPYRIGHT.txt) unless otherwise authorized.
 
-Все права на оригинальные материалы проекта защищены. [Условия использования и запрос разрешения](COPYRIGHT.txt).
+Можно изучать реализацию для оценки кандидата без согласования. [Для повторного использования нужно разрешение](COPYRIGHT.txt), если иное не предусмотрено законом или действующими условиями.

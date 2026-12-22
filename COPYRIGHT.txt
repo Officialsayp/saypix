@@ -1,31 +1,32 @@
 Copyright © 2026 Maxim Zolotoy. All rights reserved.
 
-This notice covers only original material in this repository to the extent
-that Maxim Zolotoy owns the rights. It includes code, scripts, documentation,
-text, graphics and original visual design, where protected by law.
+You may read the source code and documentation you have access to and
+review the implementation, including for recruitment and technical assessment,
+without contacting the author. This notice does not grant repository access.
 
-No license is granted here to copy, modify, distribute, publish, deploy or
-incorporate this material into another project, in whole or in part, for
-commercial or noncommercial purposes. For permission, contact
-hello@maxzolotoy.com before use and identify the material and intended use.
+For other uses of Maxim Zolotoy's original work, obtain prior written
+permission from hello@maxzolotoy.com. This includes copying all or part of
+the code, scripts, documentation, text, graphics or original design into
+another project, modifying, distributing, publishing or deploying them,
+whether for commercial or noncommercial purposes. Setup and deployment
+instructions are technical documentation and grant no additional rights.
 
-This notice does not restrict ordinary use of the published websites,
-rights under applicable law or GitHub's Terms of Service, or rights already
-granted under other licenses. Third-party materials and dependencies remain
-subject to their respective terms.
+This notice does not limit normal use of the published websites, rights
+under applicable law or GitHub's Terms of Service, or existing permissions.
+Third-party materials and dependencies retain their own terms.
 
 © 2026 Максим Золотой. Все права защищены.
 
-Уведомление касается только тех оригинальных материалов репозитория,
-права на которые принадлежат Максиму Золотому. Сюда входят код, скрипты,
-документация, тексты, графика и оригинальный дизайн в пределах их
-правовой охраны.
+Доступные вам исходники и документацию можно читать без согласования
+с автором. Это включает изучение реализации при найме и технической
+оценке кандидата. Уведомление само по себе не предоставляет доступ к репозиторию.
 
-Настоящее уведомление не даёт разрешения копировать, изменять, распространять,
-публиковать, развёртывать или включать эти материалы в другие проекты целиком
-или частично, в коммерческих или некоммерческих целях. Чтобы получить
-письменное разрешение, до начала использования напишите на hello@maxzolotoy.com
-и укажите, какие материалы и как вы хотите использовать.
+Для иного использования авторских материалов Максима Золотого заранее
+получите письменное разрешение по адресу hello@maxzolotoy.com. Это касается
+переноса кода, скриптов, документации, текстов, графики и оригинального
+дизайна в другие проекты целиком или частично, а также изменения,
+распространения, публикации и развёртывания в коммерческих и некоммерческих
+целях. Инструкции по запуску и развёртыванию не дают дополнительных прав.
 
 Уведомление не ограничивает обычное использование опубликованных сайтов,
 права по закону и условиям GitHub, а также ранее предоставленные права.
