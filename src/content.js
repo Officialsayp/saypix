@@ -1,6 +1,6 @@
 export const projectLinks = {
   maxzolotoyLive: "https://maxzolotoy.com",
-  maxzolotoy: "https://github.com/Officialsayp/saypix",
+  maxzolotoy: "https://github.com/Officialsayp/maxzolotoy-com",
   zolotoyDev: "https://zolotoy.dev",
   zolotoyDevBackend: "https://github.com/Officialsayp/zolotoy-dev-backend",
 };

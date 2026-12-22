@@ -1,4 +1,4 @@
-# AGENTS.md — saypix
+# AGENTS.md — maxzolotoy-com
 
 Repository instructions for the static bilingual portfolio at `maxzolotoy.com`.
 Read narrower `AGENTS.md` / `AGENTS.override.md` files when working in a subdirectory.

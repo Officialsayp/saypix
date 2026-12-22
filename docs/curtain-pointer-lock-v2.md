@@ -1,7 +1,7 @@
 # Curtain V2 — pointer-locked drag (implemented)
 
 ## Status
-- **Integrated into `main`:** PR [#36](https://github.com/Officialsayp/saypix/pull/36) was merged on 2026-10-29 (merge commit `143bd110a91ec80b44e985f78e302855e2c8bd23`). The `codex/curtain-pointer-lock-v2` branch was the original experiment, **not** an active release prerequisite.
+- **Integrated into `main`:** PR [#36](https://github.com/Officialsayp/maxzolotoy-com/pull/36) was merged on 2026-10-29 (merge commit `143bd110a91ec80b44e985f78e302855e2c8bd23`). The `codex/curtain-pointer-lock-v2` branch was the original experiment, **not** an active release prerequisite.
 - Production baseline at experiment creation: `fed7d9e4c23d6c4887e99072adf62d3c55604497`; historical measurement results below belong to that experiment and its follow-ups.
 - The implementation preserves both RU/EN layers, semantic links, scroll restoration, snap/fling, keyboard navigation and reduced-motion behavior.
 - Live Safari/trackpad physical pointer-to-display latency remains **unverified** by CI; do not reinterpret synthetic 0–0.75px DOM measurements as real-device latency results.

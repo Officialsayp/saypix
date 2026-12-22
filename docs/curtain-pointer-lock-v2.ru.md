@@ -6,7 +6,7 @@
 
 ## Статус
 
-- **Интегрировано в main:** PR [#36](https://github.com/Officialsayp/saypix/pull/36) влит 2026-10-29 (merge commit `143bd110a91ec80b44e985f78e302855e2c8bd23`). `codex/curtain-pointer-lock-v2` — исходная экспериментальная ветка, **не** prerequisite активного релиза.
+- **Интегрировано в main:** PR [#36](https://github.com/Officialsayp/maxzolotoy-com/pull/36) влит 2026-10-29 (merge commit `143bd110a91ec80b44e985f78e302855e2c8bd23`). `codex/curtain-pointer-lock-v2` — исходная экспериментальная ветка, **не** prerequisite активного релиза.
 - Production baseline при создании эксперимента: `fed7d9e4c23d6c4887e99072adf62d3c55604497`; исторические замеры ниже относятся к эксперименту и его продолжению.
 - Реализация сохраняет оба слоя RU/EN, semantic links, scroll restoration, snap/fling, keyboard и reduced-motion.
 - Физическая задержка Safari/trackpad pointer-to-display **не проверена** CI; синтетические DOM-замеры 0–0,75px нельзя интерпретировать как реальную задержку устройства.

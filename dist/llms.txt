@@ -15,7 +15,7 @@ The Russian and English pages describe the same profile. Choose one language; th
 
 - [maxzolotoy.com](https://maxzolotoy.com): A bilingual personal website and portfolio covering my profile, stack, projects and direct contacts.
 - [zolotoy.dev](https://zolotoy.dev): Go platform with four services, REST APIs and an interactive demo.
-- [maxzolotoy.com source repository](https://github.com/Officialsayp/saypix)
+- [maxzolotoy.com source repository](https://github.com/Officialsayp/maxzolotoy-com)
 - [zolotoy.dev source repository](https://github.com/Officialsayp/zolotoy-dev-backend)
 
 ## Other resources

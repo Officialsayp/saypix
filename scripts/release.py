@@ -402,7 +402,7 @@ def send(archive, expected_sha, meta):
             path.chmod(0o600)
         # Run after acquiring the GitHub production job's concurrency slot.
         tip = subprocess.run(["git", "ls-remote", "--exit-code",
-                              "https://github.com/Officialsayp/saypix.git", "refs/heads/main"],
+                              "https://github.com/Officialsayp/maxzolotoy-com.git", "refs/heads/main"],
                              capture_output=True, text=True, check=True, timeout=20).stdout
         assert_tip(meta["commit"], tip)
         remote = shlex.join(["python3", "-B", "-c", Path(__file__).read_text(),

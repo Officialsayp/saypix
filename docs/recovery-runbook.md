@@ -2,7 +2,7 @@
 
 [English](recovery-runbook.en.md) · **Русский**
 
-> **Исторические команды:** после декабрьской модернизации прямой root SSH, старые версии Ubuntu, deploy и backup/timer схемы устарели. Для текущего восстановления используйте [инфраструктурный индекс](https://github.com/Officialsayp/zolotoy-dev-infra/blob/main/docs/runbooks/operational-acceptance.md) и [независимую репетицию](https://github.com/Officialsayp/zolotoy-dev-infra/blob/main/docs/runbooks/independent-recovery-rehearsal.md). Не исполняйте исторические команды без проверки.
+> **Исторические команды:** после декабрьской модернизации прямой root SSH, старые версии Ubuntu, deploy и backup/timer схемы устарели. Для текущего восстановления используйте [инфраструктурный индекс](https://github.com/Officialsayp/personal-infra/blob/main/docs/runbooks/operational-acceptance.md) и [независимую репетицию](https://github.com/Officialsayp/personal-infra/blob/main/docs/runbooks/independent-recovery-rehearsal.md). Не исполняйте исторические команды без проверки.
 
 Первоначальная версия: **2026-09-01**. Актуализация документа по GitHub и истории миграции: **2026-10-31**.
 
@@ -17,7 +17,7 @@
 ## 1. Архитектура
 
 ```text
-GitHub: Officialsayp/saypix
+GitHub: Officialsayp/maxzolotoy-com
         │ push → main
         ▼
 GitHub Actions
@@ -57,7 +57,7 @@ Cloudflare используется только как **DNS**, без прок
 - VPS IP: `135.106.186.27`
 - Hostname: `maxzolotoy-origin`
 - VPS: Москва, Ubuntu 24.04 LTS, 1 vCPU, 1 GB RAM, 10 GB NVMe
-- GitHub: `Officialsayp/saypix`
+- GitHub: `Officialsayp/maxzolotoy-com`
 - Main branch: `main`
 - Local repo on Mac: `~/maxzolotoy-card`
 - S3 bucket: `maxzolotoy-backups-s3`

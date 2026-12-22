@@ -4,7 +4,7 @@
 
 Initial version: **2026-09-01**. Updated from GitHub and migration history: **2026-10-31**.
 
-> **Historical operational record.** The translation preserves the original dated procedure. Later December work superseded the old Ubuntu version, direct root SSH, deployment transaction, backup layout and retention/timer commands. Do not execute those historical instructions against the current host. Use the current [infrastructure acceptance index](https://github.com/Officialsayp/zolotoy-dev-infra/blob/main/docs/runbooks/operational-acceptance.md) and [independent recovery rehearsal](https://github.com/Officialsayp/zolotoy-dev-infra/blob/main/docs/runbooks/independent-recovery-rehearsal.md) for active recovery.
+> **Historical operational record.** The translation preserves the original dated procedure. Later December work superseded the old Ubuntu version, direct root SSH, deployment transaction, backup layout and retention/timer commands. Do not execute those historical instructions against the current host. Use the current [infrastructure acceptance index](https://github.com/Officialsayp/personal-infra/blob/main/docs/runbooks/operational-acceptance.md) and [independent recovery rehearsal](https://github.com/Officialsayp/personal-infra/blob/main/docs/runbooks/independent-recovery-rehearsal.md) for active recovery.
 
 > **State at the original update:** Nginx on Selectel VPS, Cloudflare as authoritative DNS. Caddy profile remains in Git for history/rollback. Production deploy `ac8a30af87caffb898b3f7c1425077d62be7ca46` passed GitHub Actions and origin smoke; this does **not** establish actual Nginx configuration paths, renewal method or last server-side backup contents. Verify via SSH before recovery. Treat September 1 values as historical until reverified.
 
@@ -17,7 +17,7 @@ This document is intended for recovery of maxzolotoy.com production after VPS lo
 ## 1. Architecture
 
 ```text
-GitHub: Officialsayp/saypix
+GitHub: Officialsayp/maxzolotoy-com
         │ push → main
         ▼
 GitHub Actions
@@ -57,7 +57,7 @@ Cloudflare is **DNS only**, without web proxy.
 - VPS IP: `135.106.186.27`
 - Hostname: `maxzolotoy-origin`
 - VPS: Moscow, Ubuntu 24.04 LTS, 1 vCPU, 1 GB RAM, 10 GB NVMe (historical)
-- GitHub: `Officialsayp/saypix`
+- GitHub: `Officialsayp/maxzolotoy-com`
 - Main branch: `main`
 - Local repo on Mac: `~/maxzolotoy-card`
 - S3 bucket: `maxzolotoy-backups-s3`
