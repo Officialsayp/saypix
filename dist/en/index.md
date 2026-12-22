@@ -50,7 +50,7 @@ Status: Implemented
 Technologies: HTML, CSS, JavaScript, Accessibility, Technical SEO, Nginx, GitHub Actions, Cloudflare DNS
 
 - [Open website](https://maxzolotoy.com)
-- [Project on GitHub](https://github.com/Officialsayp/saypix)
+- [Project on GitHub](https://github.com/Officialsayp/maxzolotoy-com)
 
 ### zolotoy.dev
 

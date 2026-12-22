@@ -50,8 +50,8 @@ docs/                 Infrastructure and recovery documentation
 **Requirements:** Node.js 22+, npm, and Python 3 for the preview server.
 
 ```bash
-git clone https://github.com/Officialsayp/saypix.git
-cd saypix
+git clone https://github.com/Officialsayp/maxzolotoy-com.git
+cd maxzolotoy-com
 npm ci
 npm run preview
 ```
@@ -119,8 +119,8 @@ docs/                 Документация инфраструктуры и �
 **Требования:** Node.js 22+, npm и Python 3 для локального сервера.
 
 ```bash
-git clone https://github.com/Officialsayp/saypix.git
-cd saypix
+git clone https://github.com/Officialsayp/maxzolotoy-com.git
+cd maxzolotoy-com
 npm ci
 npm run preview
 ```

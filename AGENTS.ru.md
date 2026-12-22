@@ -1,4 +1,4 @@
-# AGENTS.md — saypix
+# AGENTS.md — maxzolotoy-com
 
 [English](AGENTS.md) · **Русский**
 

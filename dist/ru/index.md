@@ -50,7 +50,7 @@
 Технологии: HTML, CSS, JavaScript, Accessibility, Technical SEO, Nginx, GitHub Actions, Cloudflare DNS
 
 - [Открыть сайт](https://maxzolotoy.com)
-- [Проект на GitHub](https://github.com/Officialsayp/saypix)
+- [Проект на GitHub](https://github.com/Officialsayp/maxzolotoy-com)
 
 ### zolotoy.dev
 
