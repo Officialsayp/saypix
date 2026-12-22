@@ -153,3 +153,9 @@ Production-сайт обслуживается **Nginx на Selectel VPS**; Clou
 - [Network resilience — English](docs/ru-network-resilience.md) · [Русский](docs/ru-network-resilience.ru.md)
 
 All original Markdown documents are available in both languages. / Все исходные Markdown-документы доступны на обоих языках.
+
+## Copyright / Авторские права
+
+All rights reserved for original project materials. [Reuse and permissions](COPYRIGHT.txt).
+
+Все права на оригинальные материалы проекта защищены. [Условия использования и запрос разрешения](COPYRIGHT.txt).
