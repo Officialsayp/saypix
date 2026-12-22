@@ -129,6 +129,23 @@ try {
         assert.ok(Math.abs(group.dividerLeftError)<=1,
           JSON.stringify({engine,width,lang,alignTo:'project full-width row',group}));
       }
+      // Verify native project-heading navigation without JavaScript on mobile
+      // and desktop. Intercept destinations so the test has no external dependency.
+      if (width === 320 || width === 1440) {
+        await page.context().route(/^https:\/\/(maxzolotoy\.com|zolotoy\.dev)\//,
+          route => route.fulfill({ contentType: 'text/html', body: '<title>Project destination</title>' }));
+        for (const domain of ['maxzolotoy.com', 'zolotoy.dev']) {
+          const link = page.locator('.project-card h3').getByRole('link', { name: domain, exact: true });
+          assert.equal(await link.count(), 1, `${lang}: missing accessible project title ${domain}`);
+          assert.equal(await link.getAttribute('href'), `https://${domain}`);
+          const [popup] = await Promise.all([
+            page.waitForEvent('popup'),
+            width === 320 ? link.click() : link.press('Enter'),
+          ]);
+          await popup.waitForURL(`https://${domain}/`);
+          await popup.close();
+        }
+      }
       geometries.push(data.groups.map(g=>({top:g.box.top,height:g.box.height,headingTop:g.heading.top,headingHeight:g.heading.height})));
       await page.close();
     }

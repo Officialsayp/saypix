@@ -80,7 +80,7 @@ export function renderPage(lang, { techIconsPath } = {}) {
   const projects = c.projects.cards.map(card => `
     <article class="project-card">
       <div class="project-card__content">
-        <h3>${card.name}</h3>
+        <h3><a class="project-card__title-link" href="${card.url}" target="_blank" rel="noreferrer">${card.name}</a></h3>
         <p>${card.description}</p>
         <ul class="project-card__highlights">
           ${card.highlights.map(highlight => `<li>${highlight}</li>`).join('')}
